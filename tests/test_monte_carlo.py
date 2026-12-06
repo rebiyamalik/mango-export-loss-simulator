@@ -8,9 +8,7 @@ from risk_metrics import calculate_risk_metrics
 class MonteCarloTests(unittest.TestCase):
     def test_reproducible(self):
         c = SimulationConfig(simulations=1000, seed=7)
-        a = simulate_policy(c)["losses"]
-        b = simulate_policy(c)["losses"]
-        self.assertTrue((a == b).all())
+        self.assertTrue((simulate_policy(c)["losses"] == simulate_policy(c)["losses"]).all())
 
     def test_policies_produce_finite_nonnegative_losses(self):
         c = SimulationConfig(simulations=1000)
@@ -20,12 +18,20 @@ class MonteCarloTests(unittest.TestCase):
             self.assertTrue(r["metrics"]["expected_loss_pkr"] >= 0)
 
     def test_invalid_config_rejected(self):
-        with self.assertRaises(ValueError):
-            simulate_policy(SimulationConfig(quantity_kg=0))
+        for c in (SimulationConfig(quantity_kg=0), SimulationConfig(annual_price_volatility=-0.1),
+                  SimulationConfig(jump_probability=11), SimulationConfig(delay_mean_days=-1),
+                  SimulationConfig(simulations=100.5)):
+            with self.assertRaises(ValueError):
+                simulate_policy(c)
 
     def test_cvar_is_at_least_var(self):
         m = calculate_risk_metrics([1,2,3,4,5,6,7,8,9,10], .9)
         self.assertGreaterEqual(m["cvar_pkr"], m["var_pkr"])
+
+    def test_expected_event_intensity_not_capped_as_probability(self):
+        c = SimulationConfig(simulations=2000, jump_probability=2.0, seed=13)
+        r = simulate_policy(c)
+        self.assertTrue((r["transit_days"] >= c.base_transit_days).all())
 
 if __name__ == "__main__":
     unittest.main()
