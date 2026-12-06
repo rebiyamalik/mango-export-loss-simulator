@@ -31,7 +31,7 @@ def generate_synthetic_dataset(n_shipments: int = 250, seed: int = 42):
         transit_days = float(np.clip(rng.normal(8.0, 1.8), 3.0, 18.0))
         arrival = dispatch + pd.Timedelta(days=transit_days)
         quantity = float(rng.integers(5000, 20001))
-        unsaleable_share = float(rng.beta(1.5, 25.0))
+        unsaleable_share = float(min(rng.beta(1.5, 25.0), 0.30))
         downgrade_share = float(rng.beta(2.0, 12.0))
         if unsaleable_share + downgrade_share > 0.35:
             downgrade_share = max(0.0, 0.35 - unsaleable_share)
