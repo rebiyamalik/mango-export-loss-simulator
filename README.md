@@ -120,3 +120,24 @@ python -m unittest discover -s tests -v
 ```
 
 **Critical calibration warning:** coefficients, variety sensitivity multipliers, disruption probabilities, price volatility and policy costs currently include illustrative assumptions. They are engineering placeholders to make the model executable, not empirically estimated Pakistan mango parameters. The deterioration model is a simplified hazard formulation, not a validated shelf-life/diffusion model. For research-grade validation, obtain shipment-level logger/pulp-temperature records, actual transit-time distributions, variety- and maturity-specific quality observations, dated market-price series and observed intervention costs. Fit parameters, document uncertainty and perform out-of-sample validation before claiming predictive accuracy. Ambient outdoor weather must not be substituted for shipment pulp temperature.
+
+
+## Synthetic demonstration dataset (not empirical data)
+
+The dashboard includes an optional synthetic-data generator. It creates artificial shipment and simulated reefer-air rows for demonstrating ingestion, downloads, repeatability and software tests. Run it from the repository root:
+
+```bash
+python -m src.synthetic_data
+```
+
+The generated CSVs are written under `data/`. Every row is labelled `SYNTHETIC_NOT_OBSERVED`; they are not exporter records, sensor readings, inspections, or observed prices/costs. The simulated temperature is not mango pulp temperature. The artificial distributions are not fitted to Pakistan's mango export population. Do not cite these rows as research evidence or use them to claim predictive accuracy. See [the synthetic-data notice](data/SYNTHETIC_DATA_NOTICE.md).
+
+## Reproducible checks
+
+Run all unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the test suite on pushes and pull requests. Passing unit tests checks code behaviour only; it does not validate the model against real shipment outcomes.
