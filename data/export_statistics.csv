@@ -1,1 +1,3 @@
-year,hs_code,description,partner_country,export_value_usd,net_weight_kg,source_name,source_url,access_date,data_status\n
+year,hs_code,description,partner_country,export_value_usd,net_weight_kg,source_name,source_url,access_date,data_status
+FY2022-23,,Mangoes,World,86000000,108622000,Pakistan Bureau of Statistics Annual Analytical Report on Trade Statistics FY2023-24,https://www.pbos.gov.pk/wp-content/uploads/2020/07/Annual-Analytical-Report-on-Trade-Statistics-of-Pakistan-FY2023-24.pdf,2026-12-06,Official published figure; value rounded to nearest USD million; quantity converted from metric tonnes
+FY2023-24,,Mangoes,World,117000000,143404000,Pakistan Bureau of Statistics Annual Analytical Report on Trade Statistics FY2023-24,https://www.pbos.gov.pk/wp-content/uploads/2020/07/Annual-Analytical-Report-on-Trade-Statistics-of-Pakistan-FY2023-24.pdf,2026-12-06,Official published figure; value rounded to nearest USD million; quantity converted from metric tonnes
