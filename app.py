@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from loss_calculator import calculate_loss
 from monte_carlo import SimulationConfig
 from policy_comparison import compare_policies
+from synthetic_data import generate_synthetic_dataset
 
 st.set_page_config(page_title="Mango Export Loss Simulator", page_icon="🥭", layout="wide")
 st.title("🥭 Mango Export Supply Chain Disruption & Financial Loss Simulator")
@@ -32,6 +33,18 @@ with st.sidebar:
     salvage = st.number_input("Salvage value (PKR/affected kg)", min_value=0.0, value=20.0, step=5.0)
     simulations = st.select_slider("Monte Carlo simulations", options=[1000, 5000, 10000, 25000, 50000], value=10000)
     seed = st.number_input("Random seed (reproducibility)", min_value=0, value=42, step=1)
+
+
+with st.expander('Synthetic demonstration dataset (not real shipment records)', expanded=False):
+    st.warning('Artificial records for software testing only. They are not exporter records, sensor observations, research measurements or empirical evidence.')
+    demo_n = st.number_input('Number of synthetic shipments', min_value=1, max_value=10000, value=250, step=25)
+    demo_seed = st.number_input('Synthetic data seed', min_value=0, value=42, step=1, key='synthetic_seed')
+    if st.button('Generate synthetic demonstration data'):
+        demo_shipments, demo_temperatures = generate_synthetic_dataset(int(demo_n), int(demo_seed))
+        st.success(f'Generated {len(demo_shipments):,} synthetic shipments and {len(demo_temperatures):,} synthetic temperature observations.')
+        st.dataframe(demo_shipments.head(10), hide_index=True, width='stretch')
+        st.download_button('Download synthetic shipments CSV', demo_shipments.to_csv(index=False), 'synthetic_demo_shipments.csv', 'text/csv')
+        st.download_button('Download synthetic temperature CSV', demo_temperatures.to_csv(index=False), 'synthetic_demo_temperature_observations.csv', 'text/csv')
 
 st.subheader("Stochastic Monte Carlo policy analysis")
 st.info("The default deterioration coefficients, variety sensitivity multipliers, delay distributions, jump probabilities, price drift/volatility and policy costs are illustrative placeholders. Replace them with sourced and calibrated values before commercial or academic claims.")
@@ -68,7 +81,7 @@ with left:
 with right:
     st.markdown("#### Tail risk by operating policy")
     tail_df = policy_df.melt(id_vars="Policy", value_vars=["VaR 95% (PKR)", "CVaR 95% (PKR)"], var_name="Risk metric", value_name="Loss (PKR)")
-    st.plotly_chart(px.bar(tail_df, x="Policy", y="Loss (PKR)", color="Risk metric", barmode="group"), use_container_width=True)
+    st.plotly_chart(px.bar(tail_df, x="Policy", y="Loss (PKR)", color="Risk metric", barmode="group"), width="stretch")
 
 st.markdown("#### Policy comparison")
 st.dataframe(policy_df.round(2), hide_index=True, use_container_width=True)
