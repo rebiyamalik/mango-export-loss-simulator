@@ -84,7 +84,7 @@ with right:
     st.plotly_chart(px.bar(tail_df, x="Policy", y="Loss (PKR)", color="Risk metric", barmode="group"), width="stretch")
 
 st.markdown("#### Policy comparison")
-st.dataframe(policy_df.round(2), hide_index=True, use_container_width=True)
+st.dataframe(policy_df.round(2), hide_index=True, width="stretch")
 st.download_button("Download policy comparison (CSV)", policy_df.to_csv(index=False), "mango_policy_risk_comparison.csv", "text/csv")
 
 selected_policy = st.selectbox("Inspect simulated loss distribution", list(results.keys()))
