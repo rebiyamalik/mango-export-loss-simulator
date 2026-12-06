@@ -38,26 +38,25 @@ POLICIES = {
 def simulate_policy(config, policy_name="Baseline"):
     if policy_name not in POLICIES:
         raise ValueError("Unknown operating policy.")
-    if config.quantity_kg <= 0 or config.initial_price_pkr_per_kg < 0 or config.base_transit_days < 0:
-        raise ValueError("Quantity must be positive and prices/duration non-negative.")
-    if config.simulations < 100 or config.simulations > 500000:
-        raise ValueError("Use between 100 and 500,000 simulations.")
+    core_values = np.asarray([config.quantity_kg, config.initial_price_pkr_per_kg, config.base_transit_days], dtype=float)
+    if not np.all(np.isfinite(core_values)) or config.quantity_kg <= 0 or config.initial_price_pkr_per_kg < 0 or config.base_transit_days < 0:
+        raise ValueError("Quantity, price and transit time must be finite; quantity must be positive and price/duration non-negative.")
+    if not isinstance(config.simulations, (int, np.integer)) or isinstance(config.simulations, (bool, np.bool_)) or config.simulations < 100 or config.simulations > 500000:
+        raise ValueError("Use an integer between 100 and 500,000 simulations.")
     nonnegative = (
         config.initial_price_pkr_per_kg, config.delay_mean_days, config.delay_std_days,
         config.ambient_temperature_c, config.annual_price_volatility,
         config.jump_event_rate, config.jump_mean_extra_days, config.jump_mean_cost_pkr,
         config.salvage_price_pkr_per_kg, config.additional_cost_pkr,
     )
-    if any(value < 0 for value in nonnegative):
-        raise ValueError("Prices, delays, temperatures, rates and costs must be non-negative.")
+    if not np.all(np.isfinite(nonnegative)) or not np.isfinite(config.annual_price_drift) or any(value < 0 for value in nonnegative):
+        raise ValueError("Model parameters must be finite; prices, delays, volatility, rates and costs must be non-negative.")
     if not 0 <= config.downgrade_discount_fraction <= 1:
         raise ValueError("Downgrade discount fraction must be between 0 and 1.")
     if config.annual_price_drift <= -1:
         raise ValueError("Annual price drift must be greater than -1.")
-    if not isinstance(config.seed, int) or config.seed < 0:
+    if not isinstance(config.seed, (int, np.integer)) or isinstance(config.seed, (bool, np.bool_)) or config.seed < 0:
         raise ValueError("Seed must be a non-negative integer.")
-    if not isinstance(config.simulations, int):
-        raise ValueError("Simulation count must be an integer.")
     if not 0 <= config.jump_event_rate <= 10:
         raise ValueError("Expected disruption events per shipment must be between 0 and 10.")
     p = POLICIES[policy_name]
