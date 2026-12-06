@@ -53,8 +53,8 @@ def simulate_policy(config, policy_name="Baseline"):
     transit = config.base_transit_days + delay + jump_days
     temp_noise = rng.normal(0, 2.0, n)
     temperature = np.maximum(-5, config.ambient_temperature_c + temp_noise)
-    unsaleable, downgraded = sample_deterioration(rng, transit, temperature, config.variety, p["temperature_reduction_c"])
-    price = simulate_market_price(rng, config.initial_price_pkr_per_kg, transit.mean(), n, config.annual_price_drift, config.annual_price_volatility)
+    unsaleable, downgraded, spoilage_probability = sample_deterioration(rng, transit, temperature, config.variety, p["temperature_reduction_c"])
+    price = simulate_market_price(rng, config.initial_price_pkr_per_kg, transit, n, config.annual_price_drift, config.annual_price_volatility)
     unsaleable_qty = config.quantity_kg*unsaleable
     downgraded_qty = config.quantity_kg*downgraded
     saleable_qty = np.maximum(0, config.quantity_kg-unsaleable_qty-downgraded_qty)
@@ -64,7 +64,7 @@ def simulate_policy(config, policy_name="Baseline"):
     operating_cost = config.additional_cost_pkr + jump_cost + p["policy_cost_pkr"]
     losses = np.maximum(0, lost_value + downgrade_loss - salvage + operating_cost)
     return {
-        "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty,
+        "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty, "spoilage_probability": spoilage_probability,
         "saleable_kg": saleable_qty, "transit_days": transit, "market_price": price,
         "metrics": calculate_risk_metrics(losses),
         "policy_cost_pkr": p["policy_cost_pkr"],
