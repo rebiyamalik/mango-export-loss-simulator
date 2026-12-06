@@ -113,7 +113,7 @@ The dashboard now includes a Monte Carlo policy-comparison prototype:
 - Temperature/time-driven deterioration event probability with variety sensitivity placeholders.
 - Geometric Brownian motion market-price diffusion using each simulated shipment's transit horizon.
 - Compound-Poisson disruption shocks for extra days and costs.
-- Monte Carlo expected loss, 95% VaR, 95% CVaR, spoilage probability, quality downgrade, avoided unsaleable quantity and net savings.
+- Monte Carlo expected loss, 95% VaR, empirical 95% CVaR/Expected Shortfall (fractional tail weighting), spoilage probability, quality downgrade, avoided unsaleable quantity and net savings.
 - Common random seed and five illustrative operating policies for repeatable comparison.
 
 Run tests:
