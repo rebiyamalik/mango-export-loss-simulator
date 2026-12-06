@@ -28,7 +28,7 @@ with st.sidebar:
     delay_std = st.number_input("Delay standard deviation (days)", min_value=0.0, value=1.5, step=0.5)
     temperature = st.number_input("Average ambient exposure temperature (°C)", min_value=0.0, value=28.0, step=1.0)
     volatility = st.slider("Annual market-price volatility (%)", 0, 100, 25) / 100
-    jump_probability = st.slider("Daily disruption-jump probability (%)", 0, 30, 4) / 100
+    jump_probability = st.slider("Expected disruption events per shipment", 0.00, 0.30, 0.04, 0.01)
     salvage = st.number_input("Salvage value (PKR/affected kg)", min_value=0.0, value=20.0, step=5.0)
     simulations = st.select_slider("Monte Carlo simulations", options=[1000, 5000, 10000, 25000, 50000], value=10000)
     seed = st.number_input("Random seed (reproducibility)", min_value=0, value=42, step=1)
@@ -60,11 +60,11 @@ b.metric("95% VaR", f"PKR {baseline_metrics['var_pkr']:,.0f}")
 c.metric("95% CVaR", f"PKR {baseline_metrics['cvar_pkr']:,.0f}")
 d.metric("Expected unsaleable", f"{baseline['unsaleable_kg'].mean():,.0f} kg")
 
-st.caption("VaR 95% is the 95th percentile of simulated loss. CVaR 95% is the mean loss in the upper 5% tail. Results are simulation distributions, not guarantees.")
+st.caption("VaR 95% is the 95th percentile of simulated loss. CVaR 95% is the mean loss in the upper 5% tail. Results are simulation distributions, not guarantees. Disruption events are generated using a Poisson count with the selected expected number of events per shipment.")
 left, right = st.columns(2)
 with left:
     st.markdown("#### Expected loss by operating policy")
-    st.plotly_chart(px.bar(policy_df, x="Policy", y="Expected loss (PKR)"), use_container_width=True)
+    st.plotly_chart(px.bar(policy_df, x="Policy", y="Expected loss (PKR)"), width="stretch")
 with right:
     st.markdown("#### Tail risk by operating policy")
     tail_df = policy_df.melt(id_vars="Policy", value_vars=["VaR 95% (PKR)", "CVaR 95% (PKR)"], var_name="Risk metric", value_name="Loss (PKR)")
