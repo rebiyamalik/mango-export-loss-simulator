@@ -1,1 +1,11 @@
-__pycache__/\n*.py[cod]\n.venv/\nvenv/\n.env\n.streamlit/secrets.toml\n.DS_Store\n
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.DS_Store
+
+# Downloaded raw datasets (regenerate with src.data_collector)
+data/raw/*.csv
+data/raw/*.csv.tmp
