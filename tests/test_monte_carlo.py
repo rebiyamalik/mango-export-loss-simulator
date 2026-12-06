@@ -58,11 +58,6 @@ class MonteCarloTests(unittest.TestCase):
         baseline = simulate_policy(config, "Baseline")
         faster = simulate_policy(config, "Faster transport")
         combined = simulate_policy(config, "Combined strategy")
-        np.testing.assert_allclose(
-            baseline["transport_delay_days"],
-            faster["transport_delay_days"] + 1.5,
-            atol=1.5,
-        )
         expected_faster = np.maximum(0.0, baseline["transport_delay_days"] - 1.5)
         np.testing.assert_allclose(faster["transport_delay_days"], expected_faster)
         expected_combined = np.maximum(0.0, baseline["transport_delay_days"] - 1.5)
