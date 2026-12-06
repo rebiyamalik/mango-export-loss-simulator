@@ -42,12 +42,29 @@ def simulate_policy(config, policy_name="Baseline"):
         raise ValueError("Quantity must be positive and prices/duration non-negative.")
     if config.simulations < 100 or config.simulations > 500000:
         raise ValueError("Use between 100 and 500,000 simulations.")
-    if not 0 <= config.downgrade_discount_fraction <= 1 or config.additional_cost_pkr < 0:
-        raise ValueError("Invalid discount or additional cost.")
+    nonnegative = (
+        config.initial_price_pkr_per_kg, config.delay_mean_days, config.delay_std_days,
+        config.ambient_temperature_c, config.annual_price_volatility,
+        config.jump_probability, config.jump_mean_extra_days, config.jump_mean_cost_pkr,
+        config.salvage_price_pkr_per_kg, config.additional_cost_pkr,
+    )
+    if any(value < 0 for value in nonnegative):
+        raise ValueError("Prices, delays, temperatures, rates and costs must be non-negative.")
+    if not 0 <= config.downgrade_discount_fraction <= 1:
+        raise ValueError("Downgrade discount fraction must be between 0 and 1.")
+    if config.annual_price_drift <= -1:
+        raise ValueError("Annual price drift must be greater than -1.")
+    if not isinstance(config.seed, int) or config.seed < 0:
+        raise ValueError("Seed must be a non-negative integer.")
+    if not isinstance(config.simulations, int):
+        raise ValueError("Simulation count must be an integer.")
+    if not 0 <= config.jump_probability <= 10:
+        raise ValueError("Expected disruption events per shipment must be between 0 and 10.")
     p = POLICIES[policy_name]
     rng = np.random.default_rng(config.seed)
     n = config.simulations
-    event_prob = min(1.0, config.jump_probability*p["jump_probability_multiplier"])
+    # Poisson intensity: expected event count per shipment, not a Bernoulli probability.
+    event_prob = config.jump_probability*p["jump_probability_multiplier"]
     _, jump_days, jump_cost = sample_disruption_jumps(rng, n, event_prob, config.jump_mean_extra_days, config.jump_mean_cost_pkr)
     delay = sample_delay_days(rng, n, config.delay_mean_days, config.delay_std_days, p["delay_reduction_days"])
     transit = config.base_transit_days + delay + jump_days
