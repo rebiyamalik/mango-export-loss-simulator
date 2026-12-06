@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from monte_carlo import SimulationConfig, simulate_policy
 from risk_metrics import calculate_risk_metrics
+from stochastic_delay import sample_delay_days
 
 class MonteCarloTests(unittest.TestCase):
     def test_reproducible(self):
@@ -23,6 +24,16 @@ class MonteCarloTests(unittest.TestCase):
                   SimulationConfig(simulations=100.5)):
             with self.assertRaises(ValueError):
                 simulate_policy(c)
+
+    def test_gamma_delay_matches_requested_mean_and_std(self):
+        values = sample_delay_days(np.random.default_rng(5), 100000, 2.0, 1.0)
+        self.assertLess(abs(values.mean() - 2.0), 0.02)
+        self.assertLess(abs(values.std() - 1.0), 0.02)
+        self.assertTrue((values >= 0).all())
+
+    def test_zero_delay_is_deterministic(self):
+        values = sample_delay_days(np.random.default_rng(5), 20, 0.0, 1.0)
+        self.assertTrue((values == 0).all())
 
     def test_cvar_is_at_least_var(self):
         m = calculate_risk_metrics([1,2,3,4,5,6,7,8,9,10], .9)
