@@ -59,9 +59,21 @@ Keep evidence types separate:
 
 For every collected value, record its source URL, publication/access date, unit, geographic coverage and data status.
 
-### HS code warning
+### HS/PCT code safeguard
 
-International HS-6 code 080450 groups guavas, mangoes and mangosteens. Do not describe HS-6 totals as mango-only exports. Check the relevant Pakistan national tariff line in official PBS data before reporting mango export totals.
+Do not report international HS-6 code `080450` as mango-only exports. It is an aggregate for guavas, mangoes and mangosteens.
+
+Pakistan's national tariff provides more detailed PCT codes. The FBR Customs Tariff FY 2025-26 lists:
+- `08045010` — Guavas
+- `08045020` — Mangoes
+- `08045030` — Mangosteens
+- `08045040` — Frozen mango
+- `08045050` — Mango pulp
+- `08045090` — Other (not confirmed mango)
+
+The code in `src/trade_code_classifier.py` classifies these codes, accepts TIPP-style trailing zeroes, and raises an error if an aggregate, guava, mangosteen, unknown or unverified code is passed to `require_mango_specific_code()`. Use the PCT tariff edition applicable to the trade year and retain the original code and source with every record. Do not assume the current code structure applies unchanged to every historical year.
+
+Sources: [FBR Pakistan Customs Tariff FY 2025-26](https://download1.fbr.gov.pk/Docs/20258111683941732Tariff-2025-26.pdf) and [TIPP commodity records](https://tipp.gov.pk/).
 
 ## Research starting points
 
