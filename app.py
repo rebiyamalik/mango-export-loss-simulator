@@ -90,7 +90,7 @@ st.download_button("Download policy comparison (CSV)", policy_df.to_csv(index=Fa
 selected_policy = st.selectbox("Inspect simulated loss distribution", list(results.keys()))
 selected = results[selected_policy]
 loss_frame = pd.DataFrame({"Simulated financial loss (PKR)": selected["losses"]})
-st.plotly_chart(px.histogram(loss_frame, x="Simulated financial loss (PKR)", nbins=60, title=f"{selected_policy}: Monte Carlo loss distribution"), use_container_width=True)
+st.plotly_chart(px.histogram(loss_frame, x="Simulated financial loss (PKR)", nbins=60, title=f"{selected_policy}: Monte Carlo loss distribution"), width="stretch")
 
 st.markdown("#### Current single-scenario calculator (deterministic)")
 with st.expander("Open simple affected-quantity calculation"):
