@@ -53,6 +53,21 @@ class MonteCarloTests(unittest.TestCase):
         m = calculate_risk_metrics([1,2,3,4,5,6,7,8,9,10], .9)
         self.assertGreaterEqual(m["cvar_pkr"], m["var_pkr"])
 
+    def test_policy_comparisons_share_baseline_delay_scenarios(self):
+        config = SimulationConfig(simulations=2000, seed=19)
+        baseline = simulate_policy(config, "Baseline")
+        faster = simulate_policy(config, "Faster transport")
+        combined = simulate_policy(config, "Combined strategy")
+        np.testing.assert_allclose(
+            baseline["transport_delay_days"],
+            faster["transport_delay_days"] + 1.5,
+            atol=1.5,
+        )
+        expected_faster = np.maximum(0.0, baseline["transport_delay_days"] - 1.5)
+        np.testing.assert_allclose(faster["transport_delay_days"], expected_faster)
+        expected_combined = np.maximum(0.0, baseline["transport_delay_days"] - 1.5)
+        np.testing.assert_allclose(combined["transport_delay_days"], expected_combined)
+
     def test_expected_event_intensity_not_capped_as_probability(self):
         c = SimulationConfig(simulations=2000, jump_event_rate=2.0, seed=13)
         r = simulate_policy(c)
