@@ -60,17 +60,7 @@ def simulate_policy(config, policy_name="Baseline"):
     if not 0 <= config.jump_event_rate <= 10:
         raise ValueError("Expected disruption events per shipment must be between 0 and 10.")
     p = POLICIES[policy_name]
-    rng = np.random.default_rng(config.seed)
-    n = config.simulations
-    # Poisson intensity: expected event count per shipment, not a Bernoulli probability.
-    event_prob = config.jump_event_rate*p["jump_event_rate_multiplier"]
-    _, jump_days, jump_cost = sample_disruption_jumps(rng, n, event_prob, config.jump_mean_extra_days, config.jump_mean_cost_pkr)
-    delay = sample_delay_days(rng, n, config.delay_mean_days, config.delay_std_days, p["delay_reduction_days"])
-    transit = config.base_transit_days + delay + jump_days
-    temp_noise = rng.normal(0, 2.0, n)
-    temperature = np.maximum(-5, config.ambient_temperature_c + temp_noise)
-    unsaleable, downgraded, spoilage_probability = sample_deterioration(rng, transit, temperature, config.variety, p["temperature_reduction_c"])
-    price = simulate_market_price(rng, config.initial_price_pkr_per_kg, transit, n, config.annual_price_drift, config.annual_price_volatility)
+    # Independent component streams prevent policy-specific jump draws from shifting\n    # the random scenarios used by delay, temperature, quality and price models.\n    streams = np.random.SeedSequence(config.seed).spawn(5)\n    jump_rng, delay_rng, temperature_rng, deterioration_rng, price_rng = (\n        np.random.default_rng(stream) for stream in streams\n    )\n    n = config.simulations\n    # Poisson intensity: expected event count per shipment, not a Bernoulli probability.\n    event_rate = config.jump_event_rate*p["jump_event_rate_multiplier"]\n    _, jump_days, jump_cost = sample_disruption_jumps(jump_rng, n, event_rate, config.jump_mean_extra_days, config.jump_mean_cost_pkr)\n    # Sample the same baseline delay scenarios for every policy, then apply the\n    # policy's fixed day reduction to each shipment (floored at zero).\n    baseline_delay = sample_delay_days(delay_rng, n, config.delay_mean_days, config.delay_std_days)\n    delay = np.maximum(0.0, baseline_delay - p["delay_reduction_days"])\n    transit = config.base_transit_days + delay + jump_days\n    temp_noise = temperature_rng.normal(0, 2.0, n)\n    temperature = np.maximum(-5, config.ambient_temperature_c + temp_noise)\n    unsaleable, downgraded, spoilage_probability = sample_deterioration(deterioration_rng, transit, temperature, config.variety, p["temperature_reduction_c"])\n    price = simulate_market_price(price_rng, config.initial_price_pkr_per_kg, transit, n, config.annual_price_drift, config.annual_price_volatility)
     unsaleable_qty = config.quantity_kg*unsaleable
     downgraded_qty = config.quantity_kg*downgraded
     saleable_qty = np.maximum(0, config.quantity_kg-unsaleable_qty-downgraded_qty)
@@ -81,7 +71,7 @@ def simulate_policy(config, policy_name="Baseline"):
     losses = np.maximum(0, lost_value + downgrade_loss - salvage + operating_cost)
     return {
         "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty, "spoilage_probability": spoilage_probability,
-        "saleable_kg": saleable_qty, "transit_days": transit, "market_price": price,
+        "saleable_kg": saleable_qty, "transit_days": transit, "transport_delay_days": delay, "market_price": price,
         "metrics": calculate_risk_metrics(losses),
         "policy_cost_pkr": p["policy_cost_pkr"],
     }
