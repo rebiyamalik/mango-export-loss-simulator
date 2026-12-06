@@ -18,7 +18,7 @@ class SimulationConfig:
     ambient_temperature_c: float = 28.0
     annual_price_drift: float = 0.0
     annual_price_volatility: float = 0.25
-    jump_probability: float = 0.04
+    jump_event_rate: float = 0.04
     jump_mean_extra_days: float = 3.0
     jump_mean_cost_pkr: float = 15000.0
     salvage_price_pkr_per_kg: float = 20.0
@@ -28,11 +28,11 @@ class SimulationConfig:
     simulations: int = 10000
 
 POLICIES = {
-    "Baseline": {"delay_reduction_days": 0.0, "temperature_reduction_c": 0.0, "jump_probability_multiplier": 1.0, "policy_cost_pkr": 0.0},
-    "Faster transport": {"delay_reduction_days": 1.5, "temperature_reduction_c": 0.0, "jump_probability_multiplier": 0.85, "policy_cost_pkr": 12000.0},
-    "Improved cold chain": {"delay_reduction_days": 0.0, "temperature_reduction_c": 6.0, "jump_probability_multiplier": 1.0, "policy_cost_pkr": 18000.0},
-    "Backup logistics": {"delay_reduction_days": 1.0, "temperature_reduction_c": 2.0, "jump_probability_multiplier": 0.55, "policy_cost_pkr": 22000.0},
-    "Combined strategy": {"delay_reduction_days": 1.5, "temperature_reduction_c": 6.0, "jump_probability_multiplier": 0.5, "policy_cost_pkr": 35000.0},
+    "Baseline": {"delay_reduction_days": 0.0, "temperature_reduction_c": 0.0, "jump_event_rate_multiplier": 1.0, "policy_cost_pkr": 0.0},
+    "Faster transport": {"delay_reduction_days": 1.5, "temperature_reduction_c": 0.0, "jump_event_rate_multiplier": 0.85, "policy_cost_pkr": 12000.0},
+    "Improved cold chain": {"delay_reduction_days": 0.0, "temperature_reduction_c": 6.0, "jump_event_rate_multiplier": 1.0, "policy_cost_pkr": 18000.0},
+    "Backup logistics": {"delay_reduction_days": 1.0, "temperature_reduction_c": 2.0, "jump_event_rate_multiplier": 0.55, "policy_cost_pkr": 22000.0},
+    "Combined strategy": {"delay_reduction_days": 1.5, "temperature_reduction_c": 6.0, "jump_event_rate_multiplier": 0.5, "policy_cost_pkr": 35000.0},
 }
 
 def simulate_policy(config, policy_name="Baseline"):
@@ -45,7 +45,7 @@ def simulate_policy(config, policy_name="Baseline"):
     nonnegative = (
         config.initial_price_pkr_per_kg, config.delay_mean_days, config.delay_std_days,
         config.ambient_temperature_c, config.annual_price_volatility,
-        config.jump_probability, config.jump_mean_extra_days, config.jump_mean_cost_pkr,
+        config.jump_event_rate, config.jump_mean_extra_days, config.jump_mean_cost_pkr,
         config.salvage_price_pkr_per_kg, config.additional_cost_pkr,
     )
     if any(value < 0 for value in nonnegative):
@@ -58,13 +58,13 @@ def simulate_policy(config, policy_name="Baseline"):
         raise ValueError("Seed must be a non-negative integer.")
     if not isinstance(config.simulations, int):
         raise ValueError("Simulation count must be an integer.")
-    if not 0 <= config.jump_probability <= 10:
+    if not 0 <= config.jump_event_rate <= 10:
         raise ValueError("Expected disruption events per shipment must be between 0 and 10.")
     p = POLICIES[policy_name]
     rng = np.random.default_rng(config.seed)
     n = config.simulations
     # Poisson intensity: expected event count per shipment, not a Bernoulli probability.
-    event_prob = config.jump_probability*p["jump_probability_multiplier"]
+    event_prob = config.jump_event_rate*p["jump_event_rate_multiplier"]
     _, jump_days, jump_cost = sample_disruption_jumps(rng, n, event_prob, config.jump_mean_extra_days, config.jump_mean_cost_pkr)
     delay = sample_delay_days(rng, n, config.delay_mean_days, config.delay_std_days, p["delay_reduction_days"])
     transit = config.base_transit_days + delay + jump_days
