@@ -35,6 +35,19 @@ class MonteCarloTests(unittest.TestCase):
         values = sample_delay_days(np.random.default_rng(5), 20, 0.0, 1.0)
         self.assertTrue((values == 0).all())
 
+    def test_empirical_cvar_uses_exact_worst_tail_mass(self):
+        metrics = calculate_risk_metrics([0, 0, 0, 0, 0, 0, 0, 0, 0, 100], 0.95)
+        self.assertAlmostEqual(metrics["cvar_pkr"], 100.0)
+
+    def test_non_finite_configuration_is_rejected(self):
+        for config in (
+            SimulationConfig(quantity_kg=float("nan")),
+            SimulationConfig(delay_std_days=float("inf")),
+            SimulationConfig(annual_price_drift=float("nan")),
+        ):
+            with self.assertRaises(ValueError):
+                simulate_policy(config)
+
     def test_cvar_is_at_least_var(self):
         m = calculate_risk_metrics([1,2,3,4,5,6,7,8,9,10], .9)
         self.assertGreaterEqual(m["cvar_pkr"], m["var_pkr"])
