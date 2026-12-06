@@ -29,7 +29,7 @@ with st.sidebar:
     delay_std = st.number_input("Delay standard deviation (days)", min_value=0.0, value=1.5, step=0.5)
     temperature = st.number_input("Average ambient exposure temperature (°C)", min_value=0.0, value=28.0, step=1.0)
     volatility = st.slider("Annual market-price volatility (%)", 0, 100, 25) / 100
-    jump_probability = st.slider("Expected disruption events per shipment", 0.00, 0.30, 0.04, 0.01)
+    jump_event_rate = st.slider("Expected disruption events per shipment", 0.00, 0.30, 0.04, 0.01)
     salvage = st.number_input("Salvage value (PKR/affected kg)", min_value=0.0, value=20.0, step=5.0)
     simulations = st.select_slider("Monte Carlo simulations", options=[1000, 5000, 10000, 25000, 50000], value=10000)
     seed = st.number_input("Random seed (reproducibility)", min_value=0, value=42, step=1)
@@ -58,7 +58,7 @@ config = SimulationConfig(
     delay_std_days=delay_std,
     ambient_temperature_c=temperature,
     annual_price_volatility=volatility,
-    jump_probability=jump_probability,
+    jump_event_rate=jump_event_rate,
     salvage_price_pkr_per_kg=salvage,
     simulations=int(simulations),
     seed=int(seed),
