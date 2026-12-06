@@ -19,7 +19,7 @@ class MonteCarloTests(unittest.TestCase):
 
     def test_invalid_config_rejected(self):
         for c in (SimulationConfig(quantity_kg=0), SimulationConfig(annual_price_volatility=-0.1),
-                  SimulationConfig(jump_probability=11), SimulationConfig(delay_mean_days=-1),
+                  SimulationConfig(jump_event_rate=11), SimulationConfig(delay_mean_days=-1),
                   SimulationConfig(simulations=100.5)):
             with self.assertRaises(ValueError):
                 simulate_policy(c)
@@ -29,7 +29,7 @@ class MonteCarloTests(unittest.TestCase):
         self.assertGreaterEqual(m["cvar_pkr"], m["var_pkr"])
 
     def test_expected_event_intensity_not_capped_as_probability(self):
-        c = SimulationConfig(simulations=2000, jump_probability=2.0, seed=13)
+        c = SimulationConfig(simulations=2000, jump_event_rate=2.0, seed=13)
         r = simulate_policy(c)
         self.assertTrue((r["transit_days"] >= c.base_transit_days).all())
 
