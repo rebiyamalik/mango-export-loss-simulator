@@ -109,7 +109,7 @@ It does not yet model insurance, taxes, financing, contract penalties, quality d
 ## Advanced stochastic risk engine
 
 The dashboard now includes a Monte Carlo policy-comparison prototype:
-- Non-negative stochastic transit delays (normal approximation, truncated at zero).
+- Non-negative stochastic transit delays (gamma distribution parameterized by the requested mean and standard deviation).
 - Temperature/time-driven deterioration event probability with variety sensitivity placeholders.
 - Geometric Brownian motion market-price diffusion using each simulated shipment's transit horizon.
 - Compound-Poisson disruption shocks for extra days and costs.
