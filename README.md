@@ -11,6 +11,33 @@ An interactive Streamlit prototype exploring how disruptions in Pakistan's mango
 3. Install dependencies: `pip install -r requirements.txt`
 4. Start the dashboard: `streamlit run app.py`
 
+## Free automated data collection
+
+The repository includes a free weather-data collector. It downloads daily historical weather observations for Multan and Karachi from the Open-Meteo Historical Weather API. No API key, paid subscription or manual CSV download is required.
+
+Run from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m src.data_collector
+```
+
+By default, it requests data from 2020-01-01 through yesterday and writes:
+
+- `data/raw/multan_daily_weather.csv`
+- `data/raw/karachi_daily_weather.csv`
+
+Optional examples:
+
+```bash
+python -m src.data_collector --start-date 2022-01-01 --end-date 2025-12-31
+python -m src.data_collector --cities Multan
+```
+
+The CSVs include the source URL, collection timestamp, coordinates and a data-status label. Generated CSV files are kept out of Git so the repository does not accumulate large or frequently changing data files.
+
+**Important limitation:** these are outdoor/reanalysis weather observations, not measurements of mango pulp, cold-room air or the inside of an export container. They can provide regional weather context, but must not be used as direct shipment-temperature readings or as proof of mango spoilage. The collector does not invent spoilage rates.
+
 ## Current features
 
 - Shipment inputs: variety, supply-chain stage, disruption type and shipment size.
@@ -41,6 +68,8 @@ International HS-6 code 080450 groups guavas, mangoes and mangosteens. Do not de
 - Pakistan Bureau of Statistics — External Trade Statistics: https://www.pbs.gov.pk/external-trade-statistics/
 - Pakistan Trade Information Portal: https://www.tipp.gov.pk/
 - TIPP mango export procedure: https://tipp.gov.pk/ur-pk/site/display/231
+- FAOSTAT: https://www.fao.org/faostat/
+- Open-Meteo Historical Weather API: https://open-meteo.com/en/docs/historical-weather-api
 - ISHS mango value-chain and postharvest research: https://ishs.org/ishs-article/1183_58/
 
 Research findings are context-specific and may be historical. Check variety, maturity, temperature, duration and study conditions before applying a study result to current shipments.
