@@ -40,11 +40,14 @@ The CSVs include the source URL, collection timestamp, coordinates and a data-st
 
 ## Current features
 
-- Shipment inputs: variety, supply-chain stage, disruption type and shipment size.
-- Scenario-based affected-quantity percentage.
-- Estimated product loss, salvage recovery and additional disruption costs.
-- Scenario comparison chart.
-- CSV download of the current scenario.
+- Interactive shipment and market-risk assumptions for three mango varieties.
+- Monte Carlo simulation of transport delays, temperature/time deterioration, market-price diffusion and compound-Poisson disruption events.
+- Expected loss, 95% Value at Risk (VaR), 95% Conditional Value at Risk (CVaR), unsaleable quantity and downgraded quantity.
+- Comparison of five illustrative operating policies, with policy costs and estimated avoided losses.
+- Downloadable policy-comparison CSV and simulated loss-distribution chart.
+- Optional synthetic shipment and simulated reefer-air dataset generator, with downloadable CSVs and explicit synthetic-data labels.
+- A separate deterministic affected-quantity loss calculator.
+- Trade-code classification safeguard to avoid treating HS-6 080450 as mango-only exports.
 
 ## Data integrity
 
