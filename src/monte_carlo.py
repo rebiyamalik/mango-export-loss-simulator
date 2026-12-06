@@ -1,0 +1,71 @@
+"""Monte Carlo shipment-risk simulator. Defaults are illustrative and require calibration."""
+from dataclasses import dataclass
+import numpy as np
+from stochastic_delay import sample_delay_days
+from deterioration_model import sample_deterioration
+from price_diffusion import simulate_market_price
+from disruption_jumps import sample_disruption_jumps
+from risk_metrics import calculate_risk_metrics
+
+@dataclass
+class SimulationConfig:
+    quantity_kg: float = 10000.0
+    initial_price_pkr_per_kg: float = 250.0
+    variety: str = "Sindhri"
+    base_transit_days: float = 8.0
+    delay_mean_days: float = 2.0
+    delay_std_days: float = 1.5
+    ambient_temperature_c: float = 28.0
+    annual_price_drift: float = 0.0
+    annual_price_volatility: float = 0.25
+    jump_probability: float = 0.04
+    jump_mean_extra_days: float = 3.0
+    jump_mean_cost_pkr: float = 15000.0
+    salvage_price_pkr_per_kg: float = 20.0
+    downgrade_discount_fraction: float = 0.35
+    additional_cost_pkr: float = 0.0
+    seed: int = 42
+    simulations: int = 10000
+
+POLICIES = {
+    "Baseline": {"delay_reduction_days": 0.0, "temperature_reduction_c": 0.0, "jump_probability_multiplier": 1.0, "policy_cost_pkr": 0.0},
+    "Faster transport": {"delay_reduction_days": 1.5, "temperature_reduction_c": 0.0, "jump_probability_multiplier": 0.85, "policy_cost_pkr": 12000.0},
+    "Improved cold chain": {"delay_reduction_days": 0.0, "temperature_reduction_c": 6.0, "jump_probability_multiplier": 1.0, "policy_cost_pkr": 18000.0},
+    "Backup logistics": {"delay_reduction_days": 1.0, "temperature_reduction_c": 2.0, "jump_probability_multiplier": 0.55, "policy_cost_pkr": 22000.0},
+    "Combined strategy": {"delay_reduction_days": 1.5, "temperature_reduction_c": 6.0, "jump_probability_multiplier": 0.5, "policy_cost_pkr": 35000.0},
+}
+
+def simulate_policy(config, policy_name="Baseline"):
+    if policy_name not in POLICIES:
+        raise ValueError("Unknown operating policy.")
+    if config.quantity_kg <= 0 or config.initial_price_pkr_per_kg < 0 or config.base_transit_days < 0:
+        raise ValueError("Quantity must be positive and prices/duration non-negative.")
+    if config.simulations < 100 or config.simulations > 500000:
+        raise ValueError("Use between 100 and 500,000 simulations.")
+    if not 0 <= config.downgrade_discount_fraction <= 1 or config.additional_cost_pkr < 0:
+        raise ValueError("Invalid discount or additional cost.")
+    p = POLICIES[policy_name]
+    rng = np.random.default_rng(config.seed)
+    n = config.simulations
+    event_prob = min(1.0, config.jump_probability*p["jump_probability_multiplier"])
+    _, jump_days, jump_cost = sample_disruption_jumps(rng, n, event_prob, config.jump_mean_extra_days, config.jump_mean_cost_pkr)
+    delay = sample_delay_days(rng, n, config.delay_mean_days, config.delay_std_days, p["delay_reduction_days"])
+    transit = config.base_transit_days + delay + jump_days
+    temp_noise = rng.normal(0, 2.0, n)
+    temperature = np.maximum(-5, config.ambient_temperature_c + temp_noise)
+    unsaleable, downgraded = sample_deterioration(rng, transit, temperature, config.variety, p["temperature_reduction_c"])
+    price = simulate_market_price(rng, config.initial_price_pkr_per_kg, transit.mean(), n, config.annual_price_drift, config.annual_price_volatility)
+    unsaleable_qty = config.quantity_kg*unsaleable
+    downgraded_qty = config.quantity_kg*downgraded
+    saleable_qty = np.maximum(0, config.quantity_kg-unsaleable_qty-downgraded_qty)
+    lost_value = unsaleable_qty*price
+    downgrade_loss = downgraded_qty*price*config.downgrade_discount_fraction
+    salvage = unsaleable_qty*np.minimum(config.salvage_price_pkr_per_kg, price)
+    operating_cost = config.additional_cost_pkr + jump_cost + p["policy_cost_pkr"]
+    losses = np.maximum(0, lost_value + downgrade_loss - salvage + operating_cost)
+    return {
+        "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty,
+        "saleable_kg": saleable_qty, "transit_days": transit, "market_price": price,
+        "metrics": calculate_risk_metrics(losses),
+        "policy_cost_pkr": p["policy_cost_pkr"],
+    }
