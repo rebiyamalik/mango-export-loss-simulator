@@ -101,3 +101,22 @@ The current calculator uses:
 `Estimated loss = affected quantity × selling price − salvage recovery + additional disruption costs`
 
 It does not yet model insurance, taxes, financing, contract penalties, quality discounts on unaffected fruit, exchange-rate changes or time-dependent deterioration. Add these only when reliable inputs and a defensible method are available.
+
+
+## Advanced stochastic risk engine
+
+The dashboard now includes a Monte Carlo policy-comparison prototype:
+- Non-negative stochastic transit delays (normal approximation, truncated at zero).
+- Temperature/time-driven deterioration event probability with variety sensitivity placeholders.
+- Geometric Brownian motion market-price diffusion using each simulated shipment's transit horizon.
+- Compound-Poisson disruption shocks for extra days and costs.
+- Monte Carlo expected loss, 95% VaR, 95% CVaR, spoilage probability, quality downgrade, avoided unsaleable quantity and net savings.
+- Common random seed and five illustrative operating policies for repeatable comparison.
+
+Run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+**Critical calibration warning:** coefficients, variety sensitivity multipliers, disruption probabilities, price volatility and policy costs currently include illustrative assumptions. They are engineering placeholders to make the model executable, not empirically estimated Pakistan mango parameters. The deterioration model is a simplified hazard formulation, not a validated shelf-life/diffusion model. For research-grade validation, obtain shipment-level logger/pulp-temperature records, actual transit-time distributions, variety- and maturity-specific quality observations, dated market-price series and observed intervention costs. Fit parameters, document uncertainty and perform out-of-sample validation before claiming predictive accuracy. Ambient outdoor weather must not be substituted for shipment pulp temperature.
