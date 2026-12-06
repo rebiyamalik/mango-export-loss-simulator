@@ -14,6 +14,10 @@ st.set_page_config(page_title="Mango Export Loss Simulator", page_icon="🥭", l
 st.title("🥭 Mango Export Supply Chain Disruption & Financial Loss Simulator")
 st.caption("A transparent scenario-planning tool for Pakistani mango exports. Replace illustrative inputs with sourced data before using results as evidence.")
 
+with st.expander("Trade-statistics classification safeguard", expanded=True):
+    st.warning("Do not report HS-6 code 080450 as mango-only exports. It combines guavas, mangoes and mangosteens. Pakistan PCT codes distinguish mangoes (08045020), frozen mango (08045040) and mango pulp (08045050). Use the detailed PCT code and verify the tariff edition for the reporting year.")
+    st.caption("The dashboard currently does not import or display national export totals. This safeguard prevents future trade-data integrations from silently treating the combined HS-6 group as mango exports.")
+
 with st.sidebar:
     st.header("Shipment details")
     variety = st.selectbox("Mango variety", ["Sindhri", "White Chaunsa", "Anwar Ratol"])
