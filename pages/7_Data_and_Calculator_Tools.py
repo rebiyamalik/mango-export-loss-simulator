@@ -6,8 +6,8 @@ sys.path.insert(0,str(ROOT)); sys.path.insert(0,str(ROOT/"src"))
 from ui_shared import apply_theme,get_config
 from loss_calculator import calculate_loss
 from synthetic_data import generate_synthetic_dataset
-apply_theme()
 st.set_page_config(page_title="Data and Calculator Tools",page_icon="🧰",layout="wide")
+apply_theme()
 st.title("07 · Data and calculator tools")
 st.caption("Existing deterministic calculator, synthetic demonstration dataset and trade-code classification note.")
 cfg=get_config()
