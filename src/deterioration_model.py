@@ -1,21 +1,42 @@
-"""Temperature/time-driven quality deterioration model with explicit variety assumptions."""
+"""Temperature/time quality hazard aggregated across route stages.
+
+The coefficients and variety multipliers are illustrative placeholders, not
+validated shelf-life kinetics. Stage-specific exposure is accumulated before
+sampling a single deterioration event per shipment.
+"""
 import numpy as np
 
 VARIETY_SENSITIVITY = {"Sindhri": 1.0, "White Chaunsa": 1.08, "Anwar Ratol": 1.12}
 
+
 def sample_deterioration(rng, transit_days, temperature_c, variety, policy_temperature_reduction_c=0.0):
     if variety not in VARIETY_SENSITIVITY:
         raise ValueError(f"Unsupported variety: {variety}")
-    transit_days = np.asarray(transit_days, dtype=float)
-    if np.any(transit_days < 0):
-        raise ValueError("Transit days cannot be negative.")
-    # Illustrative hazard coefficients; calibrate against shipment-level pulp-temperature and quality data.
-    effective_temp = np.maximum(0.0, np.asarray(temperature_c, dtype=float)-policy_temperature_reduction_c)
-    thermal_exposure = np.maximum(0.0, effective_temp-10.0)
-    severity = VARIETY_SENSITIVITY[variety] * (0.012 * transit_days + 0.0018 * thermal_exposure * transit_days)
-    event_probability = np.clip(1.0-np.exp(-severity), 0.0, 0.95)
-    event = rng.random(transit_days.size) < event_probability
-    # Conditional shares are illustrative and are not calibrated spoilage rates.
-    unsaleable_share = rng.beta(2.0, 8.0, transit_days.size) * event
-    downgrade_share = np.clip(rng.beta(2.0, 5.0, transit_days.size) * event, 0.0, 0.95-unsaleable_share)
+    durations = np.asarray(transit_days, dtype=float)
+    temperatures = np.asarray(temperature_c, dtype=float)
+    if durations.ndim == 1:
+        durations = durations[:, None]
+    if temperatures.ndim == 1:
+        temperatures = temperatures[:, None]
+    if durations.ndim != 2 or temperatures.ndim != 2 or durations.shape != temperatures.shape:
+        raise ValueError("Transit durations and temperatures must have matching shipment-by-stage shapes.")
+    if not np.all(np.isfinite(durations)) or not np.all(np.isfinite(temperatures)) or np.any(durations < 0):
+        raise ValueError("Transit durations and temperatures must be finite; durations cannot be negative.")
+    if not np.isfinite(policy_temperature_reduction_c) or policy_temperature_reduction_c < 0:
+        raise ValueError("Policy temperature reduction must be finite and non-negative.")
+
+    effective_temp = np.maximum(0.0, temperatures - policy_temperature_reduction_c)
+    thermal_exposure = np.maximum(0.0, effective_temp - 10.0)
+    stage_severity = VARIETY_SENSITIVITY[variety] * (
+        0.012 * durations + 0.0018 * thermal_exposure * durations
+    )
+    cumulative_severity = stage_severity.sum(axis=1)
+    event_probability = np.clip(1.0 - np.exp(-cumulative_severity), 0.0, 0.95)
+    event = rng.random(durations.shape[0]) < event_probability
+    # Conditional shares remain illustrative, not calibrated spoilage rates.
+    unsaleable_share = rng.beta(2.0, 8.0, durations.shape[0]) * event
+    downgrade_share = np.clip(
+        rng.beta(2.0, 5.0, durations.shape[0]) * event,
+        0.0, 0.95 - unsaleable_share,
+    )
     return unsaleable_share, downgrade_share, event_probability
