@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from monte_carlo import SimulationConfig, simulate_policy
+from monte_carlo import SimulationConfig, simulate_policy, _sample_policy_disruption_jumps
 from risk_metrics import calculate_risk_metrics
 from stochastic_delay import sample_delay_days
 
@@ -62,6 +62,20 @@ class MonteCarloTests(unittest.TestCase):
         np.testing.assert_allclose(faster["transport_delay_days"], expected_faster)
         expected_combined = np.maximum(0.0, baseline["transport_delay_days"] - 1.5)
         np.testing.assert_allclose(combined["transport_delay_days"], expected_combined)
+
+    def test_policy_disruption_events_are_paired_by_thinning(self):
+        config = SimulationConfig(simulations=100000, seed=23, jump_event_rate=0.4)
+        baseline = simulate_policy(config, "Baseline")
+        faster = simulate_policy(config, "Faster transport")
+        self.assertTrue(np.all(faster["disruption_event_count"] <= baseline["disruption_event_count"]))
+        self.assertLess(abs(baseline["disruption_event_count"].mean() - 0.4), 0.015)
+        self.assertLess(abs(faster["disruption_event_count"].mean() - 0.34), 0.015)
+
+    def test_zero_disruption_rate_produces_no_events(self):
+        config = SimulationConfig(simulations=1000, jump_event_rate=0.0)
+        result = simulate_policy(config, "Combined strategy")
+        self.assertTrue((result["disruption_event_count"] == 0).all())
+        self.assertTrue((result["transit_days"] >= config.base_transit_days).all())
 
     def test_expected_event_intensity_not_capped_as_probability(self):
         c = SimulationConfig(simulations=2000, jump_event_rate=2.0, seed=13)
