@@ -16,6 +16,16 @@ selected=st.selectbox("Inspect policy",list(results))
 r=results[selected]
 a,b,c,d=st.columns(4);a.metric("Expected loss",f"PKR {r['metrics']['expected_loss_pkr']:,.0f}");b.metric("VaR 95%",f"PKR {r['metrics']['var_pkr']:,.0f}");c.metric("CVaR 95%",f"PKR {r['metrics']['cvar_pkr']:,.0f}");d.metric("Expected downgraded",f"{r['downgraded_kg'].mean():,.0f} kg")
 st.plotly_chart(px.histogram(pd.DataFrame({"Loss (PKR)":r["losses"]}),x="Loss (PKR)",nbins=60,title=f"{selected}: simulated loss distribution"),use_container_width=True)
+st.subheader("Route-stage profile")
+stage_summary=pd.DataFrame({
+ "Route stage":list(r["stage_names"]),
+ "Base duration (days)":[cfg.inland_base_days,cfg.port_base_days,cfg.sea_base_days],
+ "Mean simulated duration incl. delay/disruption (days)":r["stage_days"].mean(axis=0),
+ "Mean stage delay (days)":r["stage_delay_days"].mean(axis=0),
+ "Assumed stage temperature (°C)":r["stage_temperature_c"].mean(axis=0),
+})
+st.dataframe(stage_summary.round(2),hide_index=True,use_container_width=True)
+st.caption("Temperature values are ambient / reefer-air assumptions, not measured mango pulp temperatures. Route-wide delays and disruption time are allocated across stages by existing model assumptions.")
 st.subheader("Policy comparison")
 st.dataframe(policy_df.round(2),hide_index=True,use_container_width=True)
 st.download_button("Download policy comparison CSV",policy_df.to_csv(index=False),"mango_policy_risk_comparison.csv","text/csv")
