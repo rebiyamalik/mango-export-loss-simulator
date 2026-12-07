@@ -147,3 +147,15 @@ python -m unittest discover -s tests -v
 ```
 
 GitHub Actions runs the test suite on pushes and pull requests. Passing unit tests checks code behaviour only; it does not validate the model against real shipment outcomes.
+
+
+## Numerical model verification (not empirical validation)
+
+The dashboard includes reproducible numerical checks for:
+- Gamma transit-delay sample mean and standard deviation against configured moments.
+- Compound-Poisson disruption event intensity against its configured expected count.
+- Geometric Brownian motion sample mean against its theoretical arithmetic expectation.
+- Monotonicity of the deterioration hazard when transit time or temperature increases.
+- Expected loss and 95% CVaR against a hand-computable deterministic fixture.
+
+Open **Numerical model verification** in the dashboard and run the checks; the report can be downloaded as CSV. The checks are seeded and repeatable, and test mathematical implementation behaviour only. A PASS does **not** mean the model is calibrated to real shipments, and it does not establish predictive accuracy. Real-world validation still requires observed shipment outcomes and an out-of-sample holdout period.
