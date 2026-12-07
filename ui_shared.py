@@ -74,4 +74,5 @@ def ensure_portfolio_analysis(config, quantities_by_variety):
 
         st.session_state["portfolio_analysis_signature"] = signature
         st.session_state["portfolio_analysis_results"] = combined_results
+        st.session_state["portfolio_variety_results"] = per_variety
     return st.session_state["portfolio_analysis_results"]
