@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from loss_calculator import calculate_loss
 from monte_carlo import SimulationConfig
 from policy_comparison import compare_policies
+from sensitivity_analysis import run_sensitivity_analysis
 from synthetic_data import generate_synthetic_dataset
 
 st.set_page_config(page_title="Mango Export Loss Simulator", page_icon="🥭", layout="wide")
@@ -86,6 +87,40 @@ with right:
 st.markdown("#### Policy comparison")
 st.dataframe(policy_df.round(2), hide_index=True, width="stretch")
 st.download_button("Download policy comparison (CSV)", policy_df.to_csv(index=False), "mango_policy_risk_comparison.csv", "text/csv")
+
+st.subheader("Sensitivity analysis — which assumptions move expected loss?")
+st.caption("One-at-a-time scenario analysis around the current Baseline inputs. Each parameter is moved to a transparent low/high value while other inputs are held fixed. This is not a forecast or statistical confidence interval.")
+with st.spinner("Running low/base/high sensitivity scenarios..."):
+    sensitivity_df = run_sensitivity_analysis(config)
+sensitivity_long = sensitivity_df.melt(
+    id_vars="Parameter",
+    value_vars=["Low change vs base (PKR)", "High change vs base (PKR)"],
+    var_name="Scenario",
+    value_name="Change in expected loss (PKR)",
+)
+sensitivity_long["Scenario"] = sensitivity_long["Scenario"].map({
+    "Low change vs base (PKR)": "Low assumption",
+    "High change vs base (PKR)": "High assumption",
+})
+st.plotly_chart(
+    px.bar(
+        sensitivity_long,
+        x="Change in expected loss (PKR)",
+        y="Parameter",
+        color="Scenario",
+        barmode="group",
+        orientation="h",
+        title="Change in expected baseline loss versus current assumptions",
+    ),
+    width="stretch",
+)
+st.dataframe(sensitivity_df.round(2), hide_index=True, width="stretch")
+st.download_button(
+    "Download sensitivity analysis (CSV)",
+    sensitivity_df.to_csv(index=False),
+    "mango_sensitivity_analysis.csv",
+    "text/csv",
+)
 
 selected_policy = st.selectbox("Inspect simulated loss distribution", list(results.keys()))
 selected = results[selected_policy]
