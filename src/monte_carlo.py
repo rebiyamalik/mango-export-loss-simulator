@@ -1,10 +1,21 @@
-"""Monte Carlo shipment-risk simulator. Defaults are illustrative and require calibration."""
+"""Multi-stage Monte Carlo shipment-risk simulator.
+
+Route stages represent Multan-to-Karachi inland transport, Karachi port dwell,
+and Karachi-to-UAE sea transit. Default stage values are illustrative and must
+be calibrated from route-level shipment records.
+"""
 from dataclasses import dataclass
 import numpy as np
 from stochastic_delay import sample_delay_days
 from deterioration_model import sample_deterioration
 from price_diffusion import simulate_market_price
 from risk_metrics import calculate_risk_metrics
+
+# Shares allocate the configured total stochastic delay mean and variance.
+STAGE_NAMES = ("Inland: Multan to Karachi", "Karachi port handling", "Sea: Karachi to UAE")
+STAGE_DELAY_SHARES = np.asarray([0.50, 0.30, 0.20], dtype=float)
+STAGE_BASE_DEFAULTS = (2.0, 1.5, 4.5)
+
 
 @dataclass
 class SimulationConfig:
@@ -25,6 +36,11 @@ class SimulationConfig:
     additional_cost_pkr: float = 0.0
     seed: int = 42
     simulations: int = 10000
+    inland_base_days: float = 2.0
+    port_base_days: float = 1.5
+    sea_base_days: float = 4.5
+    sea_temperature_c: float = 8.0
+
 
 POLICIES = {
     "Baseline": {"delay_reduction_days": 0.0, "temperature_reduction_c": 0.0, "jump_event_rate_multiplier": 1.0, "policy_cost_pkr": 0.0},
@@ -36,12 +52,7 @@ POLICIES = {
 
 
 def _sample_policy_disruption_jumps(rng, n, base_event_rate, rate_multiplier, mean_extra_days, mean_cost_pkr):
-    """Couple policy disruption shocks using shared Poisson events and thinning.
-
-    Starting from Poisson(base_event_rate) candidate events and retaining each
-    with probability rate_multiplier yields Poisson(base_event_rate * multiplier).
-    Event severities are shared across policies, making comparisons paired.
-    """
+    """Couple policy disruption shocks using shared Poisson events and thinning."""
     values = np.asarray([base_event_rate, rate_multiplier, mean_extra_days, mean_cost_pkr], dtype=float)
     if not np.all(np.isfinite(values)) or np.any(values < 0) or rate_multiplier > 1:
         raise ValueError("Invalid disruption rate, policy multiplier, or event severity.")
@@ -50,7 +61,6 @@ def _sample_policy_disruption_jumps(rng, n, base_event_rate, rate_multiplier, me
     if max_events == 0:
         zeros = np.zeros(n, dtype=float)
         return zeros, zeros.copy(), np.zeros(n, dtype=int)
-
     event_uniforms = rng.random((n, max_events))
     event_days = rng.exponential(mean_extra_days, (n, max_events)) if mean_extra_days else np.zeros((n, max_events))
     event_costs = rng.exponential(mean_cost_pkr, (n, max_events)) if mean_cost_pkr else np.zeros((n, max_events))
@@ -62,12 +72,30 @@ def _sample_policy_disruption_jumps(rng, n, base_event_rate, rate_multiplier, me
         retained.sum(axis=1),
     )
 
+
+def _allocate_delay_reduction(stage_delays, reduction_days):
+    """Apply faster-transport savings in route order, never creating negative delay."""
+    remaining = float(reduction_days)
+    adjusted = stage_delays.copy()
+    for stage_index in range(adjusted.shape[1]):
+        reduction = np.minimum(adjusted[:, stage_index], remaining)
+        adjusted[:, stage_index] -= reduction
+        remaining = np.maximum(0.0, remaining - reduction)
+    return adjusted
+
+
 def simulate_policy(config, policy_name="Baseline"):
     if policy_name not in POLICIES:
         raise ValueError("Unknown operating policy.")
-    core_values = np.asarray([config.quantity_kg, config.initial_price_pkr_per_kg, config.base_transit_days], dtype=float)
-    if not np.all(np.isfinite(core_values)) or config.quantity_kg <= 0 or config.initial_price_pkr_per_kg < 0 or config.base_transit_days < 0:
-        raise ValueError("Quantity, price and transit time must be finite; quantity must be positive and price/duration non-negative.")
+    core_values = np.asarray([
+        config.quantity_kg, config.initial_price_pkr_per_kg, config.base_transit_days,
+        config.inland_base_days, config.port_base_days, config.sea_base_days,
+        config.sea_temperature_c,
+    ], dtype=float)
+    if not np.all(np.isfinite(core_values)) or config.quantity_kg <= 0 or np.any(core_values[1:6] < 0):
+        raise ValueError("Quantity, price and stage durations must be finite; quantity must be positive and other values non-negative.")
+    if not np.isclose(config.inland_base_days + config.port_base_days + config.sea_base_days, config.base_transit_days, atol=1e-6):
+        raise ValueError("Base transit time must equal inland + port + sea stage durations.")
     if not isinstance(config.simulations, (int, np.integer)) or isinstance(config.simulations, (bool, np.bool_)) or config.simulations < 100 or config.simulations > 500000:
         raise ValueError("Use an integer between 100 and 500,000 simulations.")
     nonnegative = (
@@ -86,47 +114,69 @@ def simulate_policy(config, policy_name="Baseline"):
         raise ValueError("Seed must be a non-negative integer.")
     if not 0 <= config.jump_event_rate <= 10:
         raise ValueError("Expected disruption events per shipment must be between 0 and 10.")
+
     p = POLICIES[policy_name]
-    # Independent component streams keep each random process aligned across policies.
-    streams = np.random.SeedSequence(config.seed).spawn(5)
-    jump_rng, delay_rng, temperature_rng, deterioration_rng, price_rng = (
+    streams = np.random.SeedSequence(config.seed).spawn(7)
+    jump_rng, delay_rng, temperature_rng, deterioration_rng, price_rng, inland_rng, port_rng = (
         np.random.default_rng(stream) for stream in streams
     )
     n = config.simulations
 
-    # Generate common underlying disruption opportunities and thin them by
-    # each policy's Poisson-rate multiplier. This couples policy scenarios.
     jump_days, jump_cost, disruption_events = _sample_policy_disruption_jumps(
-        jump_rng,
-        n,
-        config.jump_event_rate,
-        p["jump_event_rate_multiplier"],
-        config.jump_mean_extra_days,
-        config.jump_mean_cost_pkr,
+        jump_rng, n, config.jump_event_rate, p["jump_event_rate_multiplier"],
+        config.jump_mean_extra_days, config.jump_mean_cost_pkr,
     )
 
-    # Sample the same baseline delays for every policy, then subtract a fixed
-    # number of days from each shipment, with a floor at zero.
-    baseline_delay = sample_delay_days(delay_rng, n, config.delay_mean_days, config.delay_std_days)
-    delay = np.maximum(0.0, baseline_delay - p["delay_reduction_days"])
-    transit = config.base_transit_days + delay + jump_days
-    temp_noise = temperature_rng.normal(0, 2.0, n)
-    temperature = np.maximum(-5, config.ambient_temperature_c + temp_noise)
-    unsaleable, downgraded, spoilage_probability = sample_deterioration(
-        deterioration_rng, transit, temperature, config.variety, p["temperature_reduction_c"]
+    # Split the configured aggregate delay into independent stage-level Gamma
+    # delays. Means sum to the aggregate mean; variances sum to its variance.
+    stage_rngs = (inland_rng, port_rng, delay_rng)
+    stage_delay_columns = []
+    for stage_rng, share in zip(stage_rngs, STAGE_DELAY_SHARES):
+        stage_delay_columns.append(sample_delay_days(
+            stage_rng, n, config.delay_mean_days * share,
+            config.delay_std_days * np.sqrt(share),
+        ))
+    baseline_stage_delays = np.column_stack(stage_delay_columns)
+    stage_delays = _allocate_delay_reduction(baseline_stage_delays, p["delay_reduction_days"])
+
+    base_stage_days = np.asarray(
+        [config.inland_base_days, config.port_base_days, config.sea_base_days], dtype=float
     )
-    price = simulate_market_price(price_rng, config.initial_price_pkr_per_kg, transit, n, config.annual_price_drift, config.annual_price_volatility)
-    unsaleable_qty = config.quantity_kg*unsaleable
-    downgraded_qty = config.quantity_kg*downgraded
-    saleable_qty = np.maximum(0, config.quantity_kg-unsaleable_qty-downgraded_qty)
-    lost_value = unsaleable_qty*price
-    downgrade_loss = downgraded_qty*price*config.downgrade_discount_fraction
-    salvage = unsaleable_qty*np.minimum(config.salvage_price_pkr_per_kg, price)
+    # Allocate route-wide disruption time proportionally across stages; this
+    # avoids falsely assigning every disruption to the port or sea leg.
+    disruption_stage_days = jump_days[:, None] * (base_stage_days / config.base_transit_days if config.base_transit_days > 0 else np.zeros(3))[None, :]
+    stage_days = base_stage_days[None, :] + stage_delays + disruption_stage_days
+    transit = stage_days.sum(axis=1)
+
+    # Ambient exposure applies to inland and port stages; sea exposure uses a
+    # separate reefer-air assumption. Neither is a measured pulp temperature.
+    inland_temp = np.maximum(-5.0, config.ambient_temperature_c + temperature_rng.normal(0, 2.0, n))
+    port_temp = np.maximum(-5.0, config.ambient_temperature_c + temperature_rng.normal(0, 2.0, n))
+    sea_temp = np.maximum(-5.0, config.sea_temperature_c + temperature_rng.normal(0, 1.0, n))
+    stage_temperatures = np.column_stack([inland_temp, port_temp, sea_temp])
+
+    unsaleable, downgraded, spoilage_probability = sample_deterioration(
+        deterioration_rng, stage_days, stage_temperatures, config.variety,
+        p["temperature_reduction_c"],
+    )
+    price = simulate_market_price(
+        price_rng, config.initial_price_pkr_per_kg, transit, n,
+        config.annual_price_drift, config.annual_price_volatility,
+    )
+    unsaleable_qty = config.quantity_kg * unsaleable
+    downgraded_qty = config.quantity_kg * downgraded
+    saleable_qty = np.maximum(0, config.quantity_kg - unsaleable_qty - downgraded_qty)
+    lost_value = unsaleable_qty * price
+    downgrade_loss = downgraded_qty * price * config.downgrade_discount_fraction
+    salvage = unsaleable_qty * np.minimum(config.salvage_price_pkr_per_kg, price)
     operating_cost = config.additional_cost_pkr + jump_cost + p["policy_cost_pkr"]
     losses = np.maximum(0, lost_value + downgrade_loss - salvage + operating_cost)
     return {
-        "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty, "spoilage_probability": spoilage_probability,
-        "saleable_kg": saleable_qty, "transit_days": transit, "transport_delay_days": delay, "disruption_event_count": disruption_events, "market_price": price,
-        "metrics": calculate_risk_metrics(losses),
-        "policy_cost_pkr": p["policy_cost_pkr"],
+        "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty,
+        "spoilage_probability": spoilage_probability, "saleable_kg": saleable_qty,
+        "transit_days": transit, "transport_delay_days": stage_delays.sum(axis=1),
+        "disruption_event_count": disruption_events, "market_price": price,
+        "stage_names": STAGE_NAMES, "stage_days": stage_days,
+        "stage_delay_days": stage_delays, "stage_temperature_c": stage_temperatures,
+        "metrics": calculate_risk_metrics(losses), "policy_cost_pkr": p["policy_cost_pkr"],
     }
