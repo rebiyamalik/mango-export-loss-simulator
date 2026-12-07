@@ -4,7 +4,6 @@ import numpy as np
 from stochastic_delay import sample_delay_days
 from deterioration_model import sample_deterioration
 from price_diffusion import simulate_market_price
-from disruption_jumps import sample_disruption_jumps
 from risk_metrics import calculate_risk_metrics
 
 @dataclass
