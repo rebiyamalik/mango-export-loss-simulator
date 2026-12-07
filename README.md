@@ -114,7 +114,7 @@ The dashboard now includes a Monte Carlo policy-comparison prototype:
 - Geometric Brownian motion market-price diffusion using each simulated shipment's transit horizon.
 - Compound-Poisson disruption shocks for extra days and costs.
 - Monte Carlo expected loss, 95% VaR, empirical 95% CVaR/Expected Shortfall (fractional tail weighting), spoilage probability, quality downgrade, avoided unsaleable quantity and net savings.
-- Paired random-number streams: policies share baseline shipment-delay scenarios, temperature noise, quality random draws and market-price shocks; the fixed transport-time reduction is applied shipment by shipment. Disruption-event counts are generated at each policy's specified Poisson intensity. This improves comparability but does not make the model empirically validated.
+- Paired random-number streams: policies share baseline shipment-delay scenarios, temperature noise, quality random draws and market-price shocks; the fixed transport-time reduction is applied shipment by shipment. Disruption events are paired using shared candidate Poisson events, event severities and policy-specific thinning, preserving each policy's target Poisson intensity. This improves comparability but does not make the model empirically validated.
 - Five illustrative operating policies for repeatable comparison.
 
 Run tests:
