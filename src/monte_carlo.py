@@ -92,8 +92,8 @@ def simulate_policy(config, policy_name="Baseline"):
         config.inland_base_days, config.port_base_days, config.sea_base_days,
         config.sea_temperature_c,
     ], dtype=float)
-    if not np.all(np.isfinite(core_values)) or config.quantity_kg <= 0 or np.any(core_values[1:6] < 0):
-        raise ValueError("Quantity, price and stage durations must be finite; quantity must be positive and other values non-negative.")
+    if not np.all(np.isfinite(core_values)) or config.quantity_kg <= 0 or np.any(core_values[1:] < 0):
+        raise ValueError("Quantity, price, stage durations and sea temperature must be finite; quantity must be positive and other values non-negative.")
     if not np.isclose(config.inland_base_days + config.port_base_days + config.sea_base_days, config.base_transit_days, atol=1e-6):
         raise ValueError("Base transit time must equal inland + port + sea stage durations.")
     if not isinstance(config.simulations, (int, np.integer)) or isinstance(config.simulations, (bool, np.bool_)) or config.simulations < 100 or config.simulations > 500000:
@@ -144,7 +144,12 @@ def simulate_policy(config, policy_name="Baseline"):
     )
     # Allocate route-wide disruption time proportionally across stages; this
     # avoids falsely assigning every disruption to the port or sea leg.
-    disruption_stage_days = jump_days[:, None] * (base_stage_days / config.base_transit_days if config.base_transit_days > 0 else np.zeros(3))[None, :]
+    disruption_shares = (
+        base_stage_days / config.base_transit_days
+        if config.base_transit_days > 0
+        else np.asarray([0.25, 0.1875, 0.5625], dtype=float)
+    )
+    disruption_stage_days = jump_days[:, None] * disruption_shares[None, :]
     stage_days = base_stage_days[None, :] + stage_delays + disruption_stage_days
     transit = stage_days.sum(axis=1)
 
