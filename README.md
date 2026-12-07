@@ -32,12 +32,13 @@ By default, it requests data from 2020-01-01 through yesterday and writes `data/
 - **Three-stage route model:** Multan-to-Karachi inland transport, Karachi port handling/dwell, and Karachi-to-UAE sea transit.
 - Separate base durations and temperature assumptions for inland/port ambient exposure and sea-leg reefer air.
 - Aggregate stochastic delay mean and variance allocated across route stages (50% inland, 30% port, 20% sea); faster-transport policies reduce delay in route order without producing negative stage delays.
-- Route-wide compound-Poisson disruption time allocated proportionally to base stage duration; common random events are thinned by policy for paired comparisons.
+- Route-wide compound-Poisson disruption time allocated proportionally to base stage duration (using the documented stage shares if all base durations are zero); common random events are thinned by policy for paired comparisons.
 - Cumulative stage-specific temperature/time deterioration hazard; stage exposures are summed into a shipment-level event probability.
 - Geometric Brownian motion market-price diffusion using each simulated shipment's total route horizon.
 - Expected loss, 95% VaR/CVaR, unsaleable and downgraded quantity.
 - Comparison of five illustrative operating policies.
-- One-at-a-time sensitivity analysis, synthetic demo data, numerical verification, CSV exports and a deterministic loss calculator.
+- Seven-parameter one-at-a-time sensitivity analysis, including separate inland/port and sea-leg temperatures; route-time sensitivity scales all three stages proportionally.
+- Synthetic demo data, numerical verification, CSV exports and a deterministic loss calculator.
 
 ## Route model: assumptions and equations
 
@@ -84,3 +85,26 @@ GitHub Actions runs the test suite on pushes and pull requests. Passing tests an
 The current model is not empirically validated. Stage delay shares, stage temperature assumptions, deterioration coefficients, variety multipliers, disruption intensity/severity, price parameters and intervention costs require calibration. Obtain route- and season-specific shipment timestamps, port dwell records, logger/pulp-temperature data, variety/maturity-specific inspection outcomes, dated destination-market prices and observed intervention costs. Fit parameters and perform chronological out-of-sample validation before claiming predictive accuracy. Outdoor weather and reefer-air assumptions must not be substituted for pulp-temperature observations.
 
 The model does not yet represent correlated weather/port events, insurance, exchange-rate risk, taxes, financing or contract penalties.
+
+
+## Synthetic demonstration data
+
+The optional dashboard expander can generate synthetic shipment and simulated reefer-air temperature CSVs. To generate them from the command line:
+
+```bash
+python -m src.synthetic_data
+```
+
+Every generated row is labelled synthetic and is for software demonstration/testing only. It is not an exporter record, observed sensor reading, mango pulp temperature, inspection outcome or empirical evidence. Do not use it to claim predictive accuracy.
+
+## Trade-code safeguard
+
+The dashboard warns against treating international HS-6 `080450` as mango-only exports because it aggregates guavas, mangoes and mangosteens. Pakistan's FY 2025-26 tariff distinguishes, among others, `08045010` guavas, `08045020` mangoes, `08045030` mangosteens, `08045040` frozen mango and `08045050` mango pulp. Always check the tariff edition that applies to the reporting year.
+
+Sources: [FBR Pakistan Customs Tariff FY 2025-26](https://download1.fbr.gov.pk/Docs/20258111683941732Tariff-2025-26.pdf), [Pakistan Trade Information Portal](https://tipp.gov.pk/).
+
+## Deploy on Streamlit Community Cloud
+
+1. Open https://share.streamlit.io/ and sign in with GitHub.
+2. Select this repository, branch `main`, and main file path `app.py`.
+3. Deploy.
