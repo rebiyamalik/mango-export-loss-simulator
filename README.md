@@ -44,6 +44,7 @@ The CSVs include the source URL, collection timestamp, coordinates and a data-st
 - Monte Carlo simulation of transport delays, temperature/time deterioration, market-price diffusion and compound-Poisson disruption events.
 - Expected loss, 95% Value at Risk (VaR), 95% Conditional Value at Risk (CVaR), unsaleable quantity and downgraded quantity.
 - Comparison of five illustrative operating policies, with policy costs and estimated avoided losses.
+- One-at-a-time sensitivity analysis for delay, ambient temperature, price volatility, disruption frequency, market price and base transit time, with a ranked impact chart and CSV export.
 - Downloadable policy-comparison CSV and simulated loss-distribution chart.
 - Optional synthetic shipment and simulated reefer-air dataset generator, with downloadable CSVs and explicit synthetic-data labels.
 - A separate deterministic affected-quantity loss calculator.
@@ -116,6 +117,7 @@ The dashboard now includes a Monte Carlo policy-comparison prototype:
 - Monte Carlo expected loss, 95% VaR, empirical 95% CVaR/Expected Shortfall (fractional tail weighting), spoilage probability, quality downgrade, avoided unsaleable quantity and net savings.
 - Paired random-number streams: policies share baseline shipment-delay scenarios, temperature noise, quality random draws and market-price shocks; the fixed transport-time reduction is applied shipment by shipment. Disruption events are paired using shared candidate Poisson events, event severities and policy-specific thinning, preserving each policy's target Poisson intensity. This improves comparability but does not make the model empirically validated.
 - Five illustrative operating policies for repeatable comparison.
+- One-at-a-time sensitivity analysis perturbs six inputs around the current baseline, holding all other inputs fixed. Low/base/high expected-loss results are ranked by maximum absolute change and can be downloaded as CSV. These are scenario ranges, not confidence intervals or empirically estimated parameter uncertainty.
 
 Run tests:
 
