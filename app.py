@@ -202,15 +202,32 @@ with right:
 
 st.write("")
 st.markdown("### Variety-wise shipment summary")
-variety_summary = pd.DataFrame([
-    {
+variety_results = st.session_state.get("portfolio_variety_results", {})
+variety_rows = []
+for name, quantity in quantities.items():
+    if quantity <= 0 or name not in variety_results:
+        continue
+    outcome = variety_results[name]["Baseline"]
+    variety_rows.append({
         "Mango variety": name,
         "Harvested (kg)": quantity,
-    }
-    for name, quantity in quantities.items()
-    if quantity > 0
-])
-st.dataframe(variety_summary, hide_index=True, use_container_width=True)
+        "Good quality (kg)": float(outcome["saleable_kg"].mean()),
+        "Downgraded (kg)": float(outcome["downgraded_kg"].mean()),
+        "Damaged (kg)": float(outcome["unsaleable_kg"].mean()),
+        "Estimated loss (PKR)": float(outcome["metrics"]["expected_loss_pkr"]),
+    })
+variety_summary = pd.DataFrame(variety_rows)
+st.dataframe(
+    variety_summary.style.format({
+        "Harvested (kg)": "{:,.0f}",
+        "Good quality (kg)": "{:,.0f}",
+        "Downgraded (kg)": "{:,.0f}",
+        "Damaged (kg)": "{:,.0f}",
+        "Estimated loss (PKR)": "PKR {:,.0f}",
+    }),
+    hide_index=True,
+    use_container_width=True,
+)
 
 st.markdown("### A simple business takeaway")
 if expected_unsaleable > 0 or expected_downgraded > 0:
