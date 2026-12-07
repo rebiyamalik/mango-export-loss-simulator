@@ -1,4 +1,4 @@
-"""Run common-seed policy comparisons for fair scenario analysis."""
+"""Compare policies on paired random scenarios for fair scenario analysis."""
 import pandas as pd
 from monte_carlo import POLICIES, simulate_policy
 
