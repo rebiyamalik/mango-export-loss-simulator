@@ -11,6 +11,7 @@ from loss_calculator import calculate_loss
 from monte_carlo import SimulationConfig
 from policy_comparison import compare_policies
 from sensitivity_analysis import run_sensitivity_analysis
+from model_verification import run_model_verification
 from synthetic_data import generate_synthetic_dataset
 
 st.set_page_config(page_title="Mango Export Loss Simulator", page_icon="🥭", layout="wide")
@@ -121,6 +122,31 @@ st.download_button(
     "mango_sensitivity_analysis.csv",
     "text/csv",
 )
+
+st.subheader("Numerical model verification")
+st.caption("Reproducible mathematical checks of the simulation engine. These checks test implementation behaviour under controlled assumptions; they do not compare predictions with observed shipments and do not establish real-world accuracy.")
+with st.expander("Run verification checks", expanded=False):
+    verification_checks = st.select_slider(
+        "Number of verification samples",
+        options=[10000, 25000, 50000, 100000, 200000],
+        value=50000,
+    )
+    if st.button("Run numerical verification"):
+        verification_df = run_model_verification(config, int(verification_checks))
+        passed_checks = int((verification_df["Status"] == "PASS").sum())
+        total_checks = len(verification_df)
+        if passed_checks == total_checks:
+            st.success(f"All {passed_checks}/{total_checks} numerical checks passed.")
+        else:
+            st.warning(f"{passed_checks}/{total_checks} numerical checks passed. Review rows marked CHECK.")
+        st.dataframe(verification_df, hide_index=True, width="stretch")
+        st.download_button(
+            "Download verification report (CSV)",
+            verification_df.to_csv(index=False),
+            "mango_model_verification_report.csv",
+            "text/csv",
+        )
+        st.info("Interpretation: PASS means the code behaved consistently with the mathematical properties tested. It is not evidence that the illustrative coefficients match real mango shipments.")
 
 selected_policy = st.selectbox("Inspect simulated loss distribution", list(results.keys()))
 selected = results[selected_policy]
