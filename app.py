@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from dataclasses import replace
 
 import pandas as pd
 import plotly.express as px
@@ -9,7 +10,7 @@ ROOT = Path(__file__).parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ui_shared import get_config, ensure_analysis, VARIETIES
+from ui_shared import VARIETIES, get_config, ensure_portfolio_analysis
 
 st.set_page_config(
     page_title="Mango Export Supply Chain Disruption & Financial Loss Simulator",
@@ -18,7 +19,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Keep the visual language consistent with the orchard-inspired reference.
 st.markdown("""
 <style>
 :root { --leaf:#174a35; --leaf2:#2f704d; --paper:#fffaf0; --gold:#e7bb42; }
@@ -46,19 +46,29 @@ div[data-testid="stAlert"] { border-radius:14px; }
 </style>
 """, unsafe_allow_html=True)
 
-# Friendly controls only; technical assumptions stay tucked away.
+# Business-friendly inputs. The advanced assumptions remain tucked away.
 with st.sidebar:
     st.markdown("## 🥭 Mango Export")
-    st.caption("Set up your shipment")
-    st.selectbox("Mango variety", list(VARIETIES), key="variety")
-    st.number_input("Harvest quantity (kg)", min_value=100.0, value=10000.0, step=500.0, key="quantity")
+    st.caption("Build your harvest shipment")
+    st.markdown("**Harvest quantities by variety (kg)**")
+    sindhri_kg = st.number_input("Sindhri", min_value=0.0, value=4000.0, step=250.0, key="sindhri_quantity")
+    chaunsa_kg = st.number_input("White Chaunsa", min_value=0.0, value=3500.0, step=250.0, key="chaunsa_quantity")
+    ratol_kg = st.number_input("Anwar Ratol", min_value=0.0, value=2500.0, step=250.0, key="ratol_quantity")
+    quantities = {
+        "Sindhri": sindhri_kg,
+        "White Chaunsa": chaunsa_kg,
+        "Anwar Ratol": ratol_kg,
+    }
+    total_quantity = sum(quantities.values())
+    st.metric("Total harvest", f"{total_quantity:,.0f} kg")
     st.number_input("Expected selling price (PKR/kg)", min_value=1.0, value=250.0, step=5.0, key="selling_price")
     st.divider()
-    st.markdown("**Journey details**")
+    st.markdown("**Export route**")
+    st.caption("Pakistan → Karachi seaport → UAE market")
     st.number_input("Farm to Karachi (days)", min_value=0.0, value=2.0, step=0.5, key="inland_days")
     st.number_input("Time at Karachi port (days)", min_value=0.0, value=1.5, step=0.5, key="port_days")
     st.number_input("Sea journey to UAE (days)", min_value=0.0, value=4.5, step=0.5, key="sea_days")
-    with st.expander("More shipment conditions"):
+    with st.expander("Additional shipment conditions"):
         st.number_input("Possible extra delay (average days)", min_value=0.0, value=2.0, step=0.5, key="delay_mean")
         st.number_input("Variation in extra delay (days)", min_value=0.0, value=1.5, step=0.5, key="delay_std")
         st.number_input("Farm / port temperature (°C)", min_value=0.0, value=28.0, step=1.0, key="temperature")
@@ -69,34 +79,26 @@ with st.sidebar:
         st.select_slider("Analysis detail", options=[1000, 5000, 10000, 25000, 50000], value=10000, key="simulations")
         st.number_input("Repeatable run number", min_value=0, value=42, step=1, key="seed")
 
-cfg = get_config()
+cfg = replace(get_config(), quantity_kg=max(total_quantity, 1.0))
 
-# Header / hero
-top1, top2, top3 = st.columns([3, 1, 1])
-with top1:
-    st.markdown("**🥭 PAKISTAN MANGO EXPORT · BUSINESS DASHBOARD**")
-with top2:
-    st.caption("Orchard → Port")
-with top3:
-    st.caption("Port → Buyer")
-
+# Header and hero.
+st.markdown("**🥭 PAKISTAN MANGO EXPORT · BUSINESS DASHBOARD**")
 hero_left, hero_right = st.columns([2.4, 1])
 with hero_left:
     st.markdown("""
     <div class="hero-panel">
       <div class="eyebrow">From Pakistan's orchards to the world</div>
       <div class="hero-title">Mango Export Supply Chain<br>Disruption &amp; Financial Loss Simulator</div>
-      <p class="hero-copy">Harvest the fruit, prepare the shipment, send it overseas — and see what happens
-      when delays or poor conditions damage part of the cargo and affect the exporter's business.</p>
+      <p class="hero-copy">Harvest three famous Pakistani mango varieties, prepare the cargo, send it overseas — and discover how delays or poor conditions can affect the fruit and the exporter's business.</p>
     </div>
     """, unsafe_allow_html=True)
 with hero_right:
     st.markdown(f"""
     <div class="panel">
-      <div class="mini-label">Your shipment</div>
-      <div style="font-family:Georgia,serif;font-size:1.7rem;font-style:italic;color:#174a35;margin:.4rem 0">{cfg.variety}</div>
-      <div style="font-size:1.9rem;font-weight:800;color:#2f704d">{cfg.quantity_kg:,.0f} kg</div>
-      <div style="color:#899080;font-size:.82rem">Fresh mangoes ready for export</div>
+      <div class="mini-label">Your export shipment</div>
+      <div style="font-family:Georgia,serif;font-size:1.7rem;font-style:italic;color:#174a35;margin:.4rem 0">Three mango varieties</div>
+      <div style="font-size:1.9rem;font-weight:800;color:#2f704d">{total_quantity:,.0f} kg</div>
+      <div style="color:#899080;font-size:.82rem">Combined harvest quantity</div>
       <hr style="border:0;border-top:1px solid #e9dfca;margin:14px 0">
       <div style="color:#174a35;font-weight:700">Destination · UAE</div>
       <div style="color:#899080;font-size:.82rem">Via Karachi seaport</div>
@@ -105,13 +107,14 @@ with hero_right:
 
 st.write("")
 st.markdown("### The mango harvest")
-st.caption("Three well-known Pakistani mango varieties featured in the export business.")
+st.caption("Your shipment can contain all three varieties. Set a separate harvest quantity for each in the sidebar.")
 variety_cols = st.columns(3)
 for col, (name, details) in zip(variety_cols, VARIETIES.items()):
     with col:
-        if details.get("image"):
+        image = details.get("image", "")
+        if image:
             st.markdown(
-                f'<div class="variety-card"><img src="{details["image"]}" alt="{name} mango"><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
+                f'<div class="variety-card"><img src="{image}" alt="{name} mango"><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
                 unsafe_allow_html=True,
             )
         else:
@@ -122,27 +125,39 @@ for col, (name, details) in zip(variety_cols, VARIETIES.items()):
 
 st.write("")
 st.markdown("### Follow the export journey")
-st.caption("See the shipment's journey from the farm to the customer.")
+st.caption("From harvest to the buyer's market.")
 journey = st.columns(5)
 for col, (emoji, title, note) in zip(journey, [
-    ("🌳", "Harvest", "Mangoes picked from the orchard"),
-    ("📦", "Packing", "Sorted and packed for export"),
-    ("❄️", "Cold storage", "Kept ready for the journey"),
-    ("🚢", "Karachi port", "Loaded for overseas transport"),
-    ("🌍", "UAE buyer", "Shipment reaches the market"),
+    ("🌳", "Harvest", "Three varieties picked"),
+    ("📦", "Packing", "Sorted and packed"),
+    ("❄️", "Cold storage", "Prepared for transit"),
+    ("🚢", "Karachi port", "Loaded for export"),
+    ("🌍", "UAE buyer", "Cargo reaches market"),
 ]):
     with col:
         st.markdown(f'<div class="step-card"><div class="step-icon">{emoji}</div><div class="step-name">{title}</div><div class="step-note">{note}</div></div>', unsafe_allow_html=True)
 
 st.write("")
 st.markdown("### What happens to your shipment?")
-st.caption("Start the journey to see how much fruit reaches the buyer in good condition — and how much value the business may lose.")
+st.caption("Start the journey to see how much of each variety reaches the buyer in good condition — and how much value the business may lose.")
 if st.button("🥭 Start mango export journey", type="primary", use_container_width=True):
-    st.session_state.pop("analysis_signature", None)
-    st.rerun()
+    st.session_state["journey_started"] = True
+    st.session_state.pop("portfolio_analysis_signature", None)
 
-with st.spinner("Following your mango shipment to the destination..."):
-    _, results = ensure_analysis(cfg)
+if not st.session_state.get("journey_started", False):
+    st.info("Set your harvest quantities and route details, then start the export journey to calculate the shipment outcome.")
+    st.caption("The simulation will remain in the background. This home page shows business outcomes, not mathematical equations.")
+    st.stop()
+
+if total_quantity <= 0:
+    st.error("Enter a positive harvest quantity for at least one mango variety.")
+    st.stop()
+
+try:
+    results = ensure_portfolio_analysis(cfg, quantities)
+except (ValueError, RuntimeError) as exc:
+    st.error(f"Could not run this shipment: {exc}")
+    st.stop()
 
 baseline = results["Baseline"]
 metrics = baseline["metrics"]
@@ -150,7 +165,7 @@ expected_saleable = float(baseline["saleable_kg"].mean())
 expected_downgraded = float(baseline["downgraded_kg"].mean())
 expected_unsaleable = float(baseline["unsaleable_kg"].mean())
 expected_loss = float(metrics["expected_loss_pkr"])
-dispatch_value = cfg.quantity_kg * cfg.initial_price_pkr_per_kg
+dispatch_value = total_quantity * cfg.initial_price_pkr_per_kg
 
 st.markdown("#### At the destination")
 a, b, c = st.columns(3)
@@ -175,24 +190,35 @@ with left:
 with right:
     st.markdown(f"""
     <div class="loss-panel">
-      <div class="mini-label">The business owner's loss</div>
+      <div class="mini-label">The business owner's estimated loss</div>
       <div style="font-family:Georgia,serif;font-size:2.15rem;color:#b84f36;margin:.45rem 0">PKR {expected_loss:,.0f}</div>
-      <div style="color:#687666">Estimated financial loss on this shipment.</div>
+      <div style="color:#687666">Estimated financial loss across all three varieties.</div>
       <hr style="border:0;border-top:1px solid #e8d9b9;margin:16px 0">
       <div style="color:#174a35;font-weight:700">Shipment value before export</div>
       <div style="font-size:1.2rem;color:#174a35">PKR {dispatch_value:,.0f}</div>
-      <div style="color:#899080;font-size:.8rem;margin-top:12px">The loss estimate changes when you adjust the shipment and journey details.</div>
+      <div style="color:#899080;font-size:.8rem;margin-top:12px">The estimate changes with your harvest quantities and journey conditions.</div>
     </div>
     """, unsafe_allow_html=True)
 
 st.write("")
+st.markdown("### Variety-wise shipment summary")
+variety_summary = pd.DataFrame([
+    {
+        "Mango variety": name,
+        "Harvested (kg)": quantity,
+    }
+    for name, quantity in quantities.items()
+    if quantity > 0
+])
+st.dataframe(variety_summary, hide_index=True, use_container_width=True)
+
 st.markdown("### A simple business takeaway")
 if expected_unsaleable > 0 or expected_downgraded > 0:
     st.warning(
-        f"Some of the {cfg.quantity_kg:,.0f} kg shipment may lose quality before reaching the buyer. "
+        f"Some of the {total_quantity:,.0f} kg shipment may lose quality before reaching the buyer. "
         f"That means fewer full-price mangoes and an estimated loss of PKR {expected_loss:,.0f} for the exporter."
     )
 else:
     st.success("In this scenario, the shipment is expected to arrive without downgraded or unsaleable fruit.")
 
-st.caption("All quantities and financial outcomes are scenario estimates produced by the simulator, not records of an actual shipment.")
+st.caption("All quantities and financial outcomes are scenario estimates produced by the simulator, not records of an actual shipment. Each variety is simulated separately using the existing model; the displayed result combines their shipment outcomes.")
