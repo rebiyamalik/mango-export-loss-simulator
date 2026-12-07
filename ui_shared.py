@@ -1,13 +1,14 @@
 """Shared UI helpers; underlying mathematical model code is unchanged."""
 import sys
 from pathlib import Path
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import streamlit as st
 ROOT=Path(__file__).parent
 SRC=ROOT/"src"
 if str(SRC) not in sys.path: sys.path.insert(0,str(SRC))
 from monte_carlo import SimulationConfig
 from policy_comparison import compare_policies
+from risk_metrics import calculate_risk_metrics
 
 VARIETIES={
  "Sindhri":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Sindhri%20Mango.JPG","summary":"Large, elongated, golden-yellow mango known for sweet, juicy and aromatic flesh.","season":"Early-season cultivar","origin":"Sindh, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0. Commons description says Sindhri, but structured data also tags Langra; treat photo as illustrative.","source":"https://commons.wikimedia.org/wiki/File:Sindhri_Mango.JPG"},
@@ -38,3 +39,40 @@ def apply_theme():
  .hero h1{color:white;margin:0 0 .4rem 0}.hero p{color:#e6f1e7;margin:0}
  .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700;color:#f0d18a}
  </style>""",unsafe_allow_html=True)
+
+
+def ensure_portfolio_analysis(config, quantities_by_variety):
+    """Run the existing shipment model for each selected variety and combine shipment outcomes.
+
+    The underlying mathematical models are unchanged. Each variety is simulated
+    separately at its entered quantity; same seed/policy keeps scenario draws paired.
+    """
+    quantities = {name: float(quantities_by_variety.get(name, 0.0)) for name in VARIETIES}
+    if any(value < 0 for value in quantities.values()):
+        raise ValueError("Variety quantities cannot be negative.")
+    active = {name: value for name, value in quantities.items() if value > 0}
+    if not active:
+        raise ValueError("Enter a positive harvest quantity for at least one mango variety.")
+    signature = (config_signature(config), tuple(sorted(active.items())))
+    if st.session_state.get("portfolio_analysis_signature") != signature:
+        with st.spinner("Following all three mango varieties through the export journey..."):
+            per_variety = {}
+            for name, quantity in active.items():
+                variety_config = replace(config, variety=name, quantity_kg=quantity)
+                _, variety_results = compare_policies(variety_config)
+                per_variety[name] = variety_results
+
+            combined_results = {}
+            for policy_name in per_variety[next(iter(per_variety))]:
+                individual = [results[policy_name] for results in per_variety.values()]
+                combined = dict(individual[0])
+                for field in ("losses", "unsaleable_kg", "downgraded_kg", "saleable_kg"):
+                    combined[field] = sum((result[field] for result in individual))
+                combined["metrics"] = calculate_risk_metrics(combined["losses"])
+                combined["variety_quantities_kg"] = dict(active)
+                combined_results[policy_name] = combined
+
+        st.session_state["portfolio_analysis_signature"] = signature
+        st.session_state["portfolio_analysis_results"] = combined_results
+        st.session_state["portfolio_variety_results"] = per_variety
+    return st.session_state["portfolio_analysis_results"]
