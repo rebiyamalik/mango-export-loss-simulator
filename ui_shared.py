@@ -10,8 +10,8 @@ from monte_carlo import SimulationConfig
 from policy_comparison import compare_policies
 
 VARIETIES={
- "Sindhri":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Sindhri_Mango.JPG","summary":"Large, elongated, golden-yellow mango known for sweet, juicy and aromatic flesh.","season":"Early-season cultivar","origin":"Sindh, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0. Commons description says Sindhri, but structured data also tags Langra; treat photo as illustrative.","source":"https://commons.wikimedia.org/wiki/File:Sindhri_Mango.JPG"},
- "White Chaunsa":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Chaunsa.JPG","summary":"Late-season Chaunsa type valued for sweet, aromatic flesh and a soft texture.","season":"Late-season cultivar","origin":"Punjab, Pakistan","credit":"Jahanzaib Zai · CC BY-SA 3.0.","source":"https://commons.wikimedia.org/wiki/File:Chaunsa.JPG"},
+ "Sindhri":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Sindhri%20Mango.JPG","summary":"Large, elongated, golden-yellow mango known for sweet, juicy and aromatic flesh.","season":"Early-season cultivar","origin":"Sindh, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0. Commons description says Sindhri, but structured data also tags Langra; treat photo as illustrative.","source":"https://commons.wikimedia.org/wiki/File:Sindhri_Mango.JPG"},
+ "White Chaunsa":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Chaunsa.JPG","summary":"Late-season Chaunsa type valued for sweet, aromatic flesh and a soft texture.","season":"Late-season cultivar","origin":"Punjab, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0.","source":"https://commons.wikimedia.org/wiki/File:Chaunsa.JPG"},
  "Anwar Ratol":{"image":"https://commons.wikimedia.org/wiki/Special:FilePath/Anwar_Ratole.JPG","summary":"Smaller mango known for intense sweetness, strong aroma and smooth flesh.","season":"Seasonal cultivar","origin":"Punjab, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0.","source":"https://commons.wikimedia.org/wiki/File:Anwar_Ratole.JPG"}
 }
 
