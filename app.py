@@ -8,7 +8,7 @@ import streamlit as st
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 from loss_calculator import calculate_loss
-from monte_carlo import SimulationConfig
+from monte_carlo import SimulationConfig, STAGE_NAMES
 from policy_comparison import compare_policies
 from sensitivity_analysis import run_sensitivity_analysis
 from model_verification import run_model_verification
@@ -26,10 +26,16 @@ with st.sidebar:
     variety = st.selectbox("Mango variety", ["Sindhri", "White Chaunsa", "Anwar Ratol"])
     quantity = st.number_input("Shipment quantity (kg)", min_value=100.0, value=10000.0, step=500.0)
     selling_price = st.number_input("Current expected market price (PKR/kg)", min_value=1.0, value=250.0, step=5.0)
-    base_days = st.number_input("Base transit time (days)", min_value=0.0, value=8.0, step=0.5)
-    delay_mean = st.number_input("Mean additional transport delay (days)", min_value=0.0, value=2.0, step=0.5)
-    delay_std = st.number_input("Delay standard deviation (days)", min_value=0.0, value=1.5, step=0.5)
-    temperature = st.number_input("Average ambient exposure temperature (°C)", min_value=0.0, value=28.0, step=1.0)
+    st.markdown("**Base route-stage durations (illustrative)**")
+    inland_days = st.number_input("Inland: Multan → Karachi (days)", min_value=0.0, value=2.0, step=0.5)
+    port_days = st.number_input("Karachi port handling/dwell (days)", min_value=0.0, value=1.5, step=0.5)
+    sea_days = st.number_input("Sea: Karachi → UAE (days)", min_value=0.0, value=4.5, step=0.5)
+    base_days = inland_days + port_days + sea_days
+    st.caption(f"Total base transit time: {base_days:.1f} days")
+    delay_mean = st.number_input("Mean additional route delay (days)", min_value=0.0, value=2.0, step=0.5)
+    delay_std = st.number_input("Route-delay standard deviation (days)", min_value=0.0, value=1.5, step=0.5)
+    temperature = st.number_input("Inland/port ambient exposure (°C)", min_value=0.0, value=28.0, step=1.0)
+    sea_temperature = st.number_input("Sea-leg reefer-air assumption (°C)", min_value=0.0, value=8.0, step=1.0)
     volatility = st.slider("Annual market-price volatility (%)", 0, 100, 25) / 100
     jump_event_rate = st.slider("Expected disruption events per shipment", 0.00, 0.30, 0.04, 0.01)
     salvage = st.number_input("Salvage value (PKR/affected kg)", min_value=0.0, value=20.0, step=5.0)
@@ -56,9 +62,13 @@ config = SimulationConfig(
     initial_price_pkr_per_kg=selling_price,
     variety=variety,
     base_transit_days=base_days,
+    inland_base_days=inland_days,
+    port_base_days=port_days,
+    sea_base_days=sea_days,
     delay_mean_days=delay_mean,
     delay_std_days=delay_std,
     ambient_temperature_c=temperature,
+    sea_temperature_c=sea_temperature,
     annual_price_volatility=volatility,
     jump_event_rate=jump_event_rate,
     salvage_price_pkr_per_kg=salvage,
@@ -76,6 +86,17 @@ c.metric("95% CVaR", f"PKR {baseline_metrics['cvar_pkr']:,.0f}")
 d.metric("Expected unsaleable", f"{baseline['unsaleable_kg'].mean():,.0f} kg")
 
 st.caption("VaR 95% is the 95th percentile of simulated loss. CVaR 95% is the mean loss in the upper 5% tail. Results are simulation distributions, not guarantees. Disruption events are generated using a Poisson count with the selected expected number of events per shipment.")
+st.markdown("#### Route-stage profile")
+stage_summary = pd.DataFrame({
+    "Route stage": list(baseline["stage_names"]),
+    "Base duration (days)": [inland_days, port_days, sea_days],
+    "Mean simulated duration incl. delay/disruption (days)": baseline["stage_days"].mean(axis=0),
+    "Mean stage delay (days)": baseline["stage_delay_days"].mean(axis=0),
+    "Assumed stage temperature (°C)": baseline["stage_temperature_c"].mean(axis=0),
+})
+st.dataframe(stage_summary.round(2), hide_index=True, width="stretch")
+st.caption("Stage delay mean and variance are allocated from the aggregate route-delay inputs (50% inland, 30% port, 20% sea). Route-wide disruption time is allocated in proportion to base stage duration. Temperature values are ambient assumptions for inland/port and reefer-air assumptions at sea, not measured mango pulp temperatures.")
+
 left, right = st.columns(2)
 with left:
     st.markdown("#### Expected loss by operating policy")
@@ -162,5 +183,5 @@ with st.expander("Open simple affected-quantity calculation"):
     st.metric("Deterministic estimated loss", f"PKR {result['total_loss_pkr']:,.0f}")
     st.write({"affected_quantity_kg": result["affected_quantity_kg"], "gross_product_loss_pkr": result["gross_product_loss_pkr"], "salvage_recovery_pkr": result["salvage_recovery_pkr"], "additional_costs_pkr": result["additional_costs_pkr"]})
 
-st.warning("Scientific limitations: the model currently uses illustrative coefficients, a simplified temperature-time deterioration function, a GBM price process, and compound-Poisson disruption shocks. It does not yet use shipment sensor temperatures, calibrated variety-specific shelf-life curves, route-specific transit distributions, correlated weather/port events, insurance, exchange-rate risk or contract penalties. Outdoor weather is not equivalent to mango pulp temperature.")
+st.warning("Scientific limitations: the model uses illustrative coefficients and variety multipliers, a simplified cumulative temperature-time hazard, a GBM price process and compound-Poisson disruption shocks. Route stages are represented separately, but weather/port events are not yet correlated across stages. No shipment sensor temperatures, calibrated shelf-life curves, insurance, exchange-rate risk or contract penalties are included. Outdoor weather and reefer-air assumptions are not equivalent to mango pulp temperature.")
 st.caption("Data integrity: keep official statistics, published research, observed shipment data, estimated parameters and synthetic scenario assumptions separately labelled. Do not present illustrative outputs as empirically validated predictions.")
