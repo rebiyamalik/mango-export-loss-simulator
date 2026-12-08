@@ -114,12 +114,12 @@ for col, (name, details) in zip(variety_cols, VARIETIES.items()):
         image = details.get("image", "")
         if image:
             st.markdown(
-                f'<div class="variety-card"><img src="{image}" alt="{name} mango"><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
+                f'<div class="variety-card"><img src="{image}" alt="{name} mango"><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div><div style="color:#687666;font-size:.78rem;margin-top:5px">Shelf life · {details["shelf_life"].split(" as an indicative")[0]}</div></div>',
                 unsafe_allow_html=True,
             )
         else:
             st.markdown(
-                f'<div class="variety-card"><div style="height:145px;background:#edf0df;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3rem">🥭</div><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
+                f'<div class="variety-card"><div style="height:145px;background:#edf0df;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3rem">🥭</div><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div><div style="color:#687666;font-size:.78rem;margin-top:5px">Shelf life · {details["shelf_life"].split(" as an indicative")[0]}</div></div>',
                 unsafe_allow_html=True,
             )
 
