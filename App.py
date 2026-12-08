@@ -5,6 +5,7 @@ from pathlib import Path
 from dataclasses import replace, asdict
 
 import pandas as pd
+import numpy as np
 import plotly.express as px
 import streamlit as st
 import streamlit.components.v1 as components
@@ -301,7 +302,7 @@ with tab_dashboard:
         loss = float(baseline["metrics"]["expected_loss_pkr"])
         packing_budget = float(packing_cost)
         packing_per_kg = packing_budget / quantity if quantity else 0.0
-        quality_loss = float((baseline["losses"] - packing_budget - baseline["disruption_cost_pkr"]).clip(lower=0).mean())
+        quality_loss = float(np.maximum(baseline["losses"] - packing_budget - baseline["disruption_cost_pkr"], 0.0).mean())
         all_in_risk_cost = float(baseline["losses"].mean())
         a, b, c, d = st.columns(4)
         a.metric("Expected premium-grade arrival", f"{good:,.0f} kg")
