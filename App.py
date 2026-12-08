@@ -89,31 +89,29 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Render fruit photos in a simple browser image element with a distinct fallback."""
+    """Render a repository-local SVG so fruit artwork never depends on remote hosts."""
+    import base64
     import html
 
-    primary_url = str(record.get("image") or "").strip()
-    fallback_url = str(record.get("image_fallback") or "").strip()
-    image_height = 150 if compact else 285
-    frame_height = image_height + 8
+    relative_path = str(record.get("image") or "").strip()
+    image_path = (ROOT / relative_path).resolve()
+    assets_root = (ROOT / "assets" / "fruits").resolve()
 
-    if primary_url:
-        primary = html.escape(primary_url, quote=True)
-        fallback = html.escape(fallback_url, quote=True)
-        onerror = ""
-        if fallback_url and fallback_url != primary_url:
-            onerror = "this.onerror=null;this.src='" + fallback + "';"
-        markup = (
-            '<img src="' + primary + '" alt="' + html.escape(str(record.get("name") or "Fruit photograph"), quote=True) + '" '
-            'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;border-radius:12px;" '
-            'loading="eager" referrerpolicy="no-referrer" '
-            + ('onerror="' + onerror + '"' if onerror else "")
-            + ' />'
-        )
-        components.html(markup, height=frame_height, scrolling=False)
-    else:
-        st.info("A photograph is not available for this fruit yet.")
+    # Only allow image files inside assets/fruits.
+    if assets_root not in image_path.parents or not image_path.is_file():
+        st.warning("Local fruit artwork is missing: " + html.escape(relative_path))
+        return
 
+    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    image_height = 145 if compact else 275
+    frame_height = image_height + 12
+    alt = html.escape(str(record.get("name") or caption or "Fruit illustration"), quote=True)
+    markup = (
+        '<img src="data:image/svg+xml;base64,' + encoded + '" alt="' + alt + '" '
+        'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:contain;'
+        'border-radius:12px;background:#fffaf0;" />'
+    )
+    components.html(markup, height=frame_height, scrolling=False)
     if caption:
         st.caption(caption)
 
