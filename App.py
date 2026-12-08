@@ -31,9 +31,11 @@ def fetch_photo_bytes(url):
     from io import BytesIO
     response = requests.get(url, timeout=12, headers={"User-Agent": "PakistanFruitExportSimulator/1.0"})
     response.raise_for_status()
-    if not response.headers.get("content-type", "").lower().startswith("image/"):
-        raise ValueError("Photo source did not return an image.")
-    image = Image.open(BytesIO(response.content)).convert("RGB")
+    # Some Wikimedia redirects return a generic content-type despite valid image bytes.
+    # Validate the actual file with Pillow instead of rejecting it based on the header.
+    image = Image.open(BytesIO(response.content))
+    image.load()
+    image = image.convert("RGB")
     output = BytesIO()
     image.save(output, format="JPEG", quality=88, optimize=True)
     return output.getvalue()
@@ -111,25 +113,17 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Render a validated real photo locally in a compact, fixed-height frame."""
-    import base64
+    """Display a validated fruit photograph in a compact, predictable frame."""
     photo_url = str(record.get("photo_url") or "").strip()
     if not photo_url:
-        st.info("A verified real photograph is not configured for this fruit yet.")
+        st.info("No real photograph is configured for this fruit.")
         return
     try:
         photo = fetch_photo_bytes(photo_url)
-        encoded = base64.b64encode(photo).decode("ascii")
         height = 150 if compact else 285
-        markup = (
-            '<img src="data:image/jpeg;base64,' + encoded + '" alt="' + str(record.get("name", "Fruit")) + '" '
-            'style="display:block;width:100%;height:' + str(height) + 'px;object-fit:cover;border-radius:12px;background:#fffaf0;" />'
-        )
-        components.html(markup, height=height + 8, scrolling=False)
-        if caption:
-            st.caption(caption)
-    except Exception:
-        st.warning("This real fruit photograph could not be retrieved. No illustration is being substituted.")
+        st.image(photo, caption=caption, use_container_width=True)
+    except Exception as exc:
+        st.warning(f"Photograph unavailable for this fruit. Source: {photo_url}")
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
