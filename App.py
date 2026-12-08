@@ -246,7 +246,7 @@ with tab_fruits:
             with col:
                 st.markdown('<div class="fruit-card">', unsafe_allow_html=True)
                 show_fruit_image(details, compact=True)
-                st.markdown(f'<div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="fruit-name">#{details["export_rank_group"]} · {name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">{details["export_rank_label"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p><p style="font-size:.76rem;color:#28533b;margin:.35rem 0 0"><b>Destinations:</b> {details["export_destinations"]}</p></div>', unsafe_allow_html=True)
     st.divider()
     detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), key="fruit_detail_select", on_change=sync_fruit_from_library)
     detail = FRUITS[detail_name]
@@ -256,6 +256,10 @@ with tab_fruits:
     with d2:
         st.markdown(f"## {detail_name}")
         st.write(detail["description"])
+        st.markdown(f"**Pakistan export rank:** #{detail['export_rank_group']} · {detail['export_rank_label']}")
+        st.caption(f"2024–25 export group value: US$ {detail['export_group_value_usd_million_2024_25']} million. {detail['export_rank_note']}")
+        st.markdown("**Pakistan export destinations:** " + ", ".join(detail["export_destinations"]))
+        st.caption(f"Destination data: {detail['destination_data_year']} · {detail['destination_data_source']}")
         st.markdown(f"**Main growing regions:** {detail['origin']}")
         st.markdown(f"**Key features:** {detail['features']}")
         st.markdown(f"**Harvesting season:** {detail['harvest_window']}")
