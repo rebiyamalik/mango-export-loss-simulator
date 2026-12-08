@@ -63,54 +63,25 @@ div[data-testid="stAlert"] { border-radius:13px; }
 """, unsafe_allow_html=True)
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
-@st.cache_data(ttl=86400, show_spinner=False)
-def load_fruit_image(primary_url, fallback_url=None):
-    import base64, requests
-    from io import BytesIO
-    from PIL import Image
-    for url in (primary_url, fallback_url):
-        if not url: continue
-        try:
-            response = requests.get(url, timeout=12, headers={"User-Agent": "FruitExportRiskSimulator/1.0"})
-            response.raise_for_status()
-            image = Image.open(BytesIO(response.content)).convert("RGB")
-            image.thumbnail((1400, 1000))
-            output = BytesIO()
-            image.save(output, format="JPEG", quality=86, optimize=True)
-            return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
-        except Exception:
-            continue
-    return None
-
 def show_fruit_image(record, caption=None):
-    image_data = load_fruit_image(record.get("image"), record.get("image_fallback"))
-    if image_data: st.image(image_data, use_container_width=True)
-    else: st.warning("Photo could not be loaded right now. Fruit details and simulation remain available.")
-    if caption: st.caption(caption)
-
-def sync_fruit_from_library():
-    selected = st.session_state.get("fruit_detail_select")
-    if selected in FRUITS:
-        st.session_state["selected_fruit"] = selected
-        st.session_state["selling_price"] = float(FRUITS[selected]["planning_export_price_pkr_kg"])
-        st.session_state["purchase_price"] = float(FRUITS[selected]["planning_farm_price_pkr_kg"])
-        st.session_state["cold_temp"] = float(FRUITS[selected]["planning_reefer_temp_c"])
-
-
-def sync_fruit_from_sidebar():
-    selected = st.session_state.get("selected_fruit")
-    if selected in FRUITS:
-        st.session_state["fruit_detail_select"] = selected
-        st.session_state["selling_price"] = float(FRUITS[selected]["planning_export_price_pkr_kg"])
-        st.session_state["purchase_price"] = float(FRUITS[selected]["planning_farm_price_pkr_kg"])
-        st.session_state["cold_temp"] = float(FRUITS[selected]["planning_reefer_temp_c"])
-
-
-st.session_state.setdefault("selected_fruit", list(FRUITS.keys())[1])
-st.session_state.setdefault("fruit_detail_select", st.session_state["selected_fruit"])
-st.session_state.setdefault("selling_price", float(FRUITS[st.session_state["selected_fruit"]]["planning_export_price_pkr_kg"]))
-st.session_state.setdefault("purchase_price", float(FRUITS[st.session_state["selected_fruit"]]["planning_farm_price_pkr_kg"]))
-st.session_state.setdefault("cold_temp", float(FRUITS[st.session_state["selected_fruit"]]["planning_reefer_temp_c"]))
+    """Render a remote photo in the browser and switch to a fallback on error."""
+    import html
+    primary = html.escape(str(record.get("image") or ""), quote=True)
+    fallback = html.escape(str(record.get("image_fallback") or ""), quote=True)
+    if primary:
+        if fallback:
+            markup = (
+                '<img src="' + primary + '" alt="Fruit photograph" loading="lazy" '
+                'style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;" '
+                'onerror="this.onerror=null;this.src=\'' + fallback + '\';" />'
+            )
+        else:
+            markup = '<img src="' + primary + '" alt="Fruit photograph" loading="lazy" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;" />'
+        st.markdown(markup, unsafe_allow_html=True)
+    else:
+        st.info("A photograph is not available for this fruit yet.")
+    if caption:
+        st.caption(caption)
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
