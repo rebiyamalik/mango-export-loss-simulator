@@ -33,7 +33,7 @@ GREEN = "#2f704d"
 GOLD = "#e5b83e"
 PAPER = "#fffaf0"
 MUTED = "#687666"
-SELLER_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_Orange_Seller.jpg"
+SELLER_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_fruit_market.jpg"
 
 st.markdown("""
 <style>
@@ -43,7 +43,7 @@ st.markdown("""
 [data-testid="stSidebar"] { background:#f4ead6; border-right:1px solid #e3d7bd; }
 [data-testid="stMetric"] { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:14px 16px; }
 h1,h2,h3,h4,p,li,label { color:var(--leaf); }
-.hero { background:linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),url("https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
+.hero { background:linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),url("https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_fruit_market.jpg"); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
 .hero .eyebrow { color:#f0d58b; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:800; }
 .hero h1 { color:#fffaf0; font-family:Georgia,serif; font-size:clamp(2rem,4vw,3.25rem); line-height:1.08; margin:.55rem 0; max-width:850px; }
 .hero p { color:#f5f0df; max-width:760px; font-size:1rem; margin:0; }
@@ -65,8 +65,8 @@ div[data-testid="stAlert"] { border-radius:13px; }
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
-    st.caption("Configure one fruit shipment")
-    fruit_name = st.selectbox("Select fruit", list(FRUITS.keys()), index=0)
+    st.caption("Configure a shipment for any supported fruit")
+    fruit_name = st.selectbox("Choose fruit for this shipment", list(FRUITS.keys()), index=1)
     fruit = FRUITS[fruit_name]
     quantity = st.number_input("Harvest quantity (kg)", min_value=100.0, value=10000.0, step=500.0)
     selling_price = st.number_input("Expected export selling price (PKR/kg)", min_value=1.0, value=float(fruit["planning_export_price_pkr_kg"]), step=5.0)
@@ -75,9 +75,9 @@ with st.sidebar:
     destination = st.selectbox("Destination market", ["UAE", "Saudi Arabia", "United Kingdom", "Afghanistan", "China", "Kazakhstan", "Other"])
     st.divider()
     st.markdown("**Export route conditions**")
-    inland_days = st.number_input("Farm to Karachi (days)", min_value=0.0, value=2.0, step=0.5)
+    inland_days = st.number_input("Farm to export port (days)", min_value=0.0, value=2.0, step=0.5)
     port_days = st.number_input("Port handling (days)", min_value=0.0, value=1.5, step=0.5)
-    sea_days = st.number_input("International transit (days)", min_value=0.0, value=4.5, step=0.5)
+    sea_days = st.number_input("Port to destination market (days)", min_value=0.0, value=4.5, step=0.5)
     with st.expander("Shipment condition assumptions"):
         ambient_temp = st.number_input("Road / port temperature (°C)", min_value=0.0, value=28.0, step=1.0)
         cold_temp = st.number_input("Reefer air temperature (°C)", min_value=0.0, value=float(fruit["planning_reefer_temp_c"]), step=1.0)
@@ -110,14 +110,14 @@ cfg = replace(
 )
 
 st.markdown(
-    '<div class="hero"><div class="eyebrow">Pakistan agriculture · global trade</div>'
+    '<div class="hero"><div class="eyebrow">Pakistan fruit exports · global trade</div>'
     '<h1>Export Risk Simulator &amp; Financial Analysis</h1>'
     '<p>Explore Pakistan’s major export fruits, plan a shipment, assess quality risks and understand the financial impact before cargo leaves the farm.</p></div>',
     unsafe_allow_html=True,
 )
 st.write("")
 
-tab_dashboard, tab_fruits, tab_finance = st.tabs(["📊 Export Dashboard", "🍇 Fruit Library", "💰 Financial Analysis"])
+tab_dashboard, tab_fruits, tab_finance, tab_risk = st.tabs(["📊 Export Dashboard", "🍇 Fruit Library", "💰 Financial Analysis", "🧪 Risk Simulation"])
 
 with tab_dashboard:
     st.markdown("### Shipment overview")
@@ -149,7 +149,7 @@ with tab_dashboard:
         ("🌳", "Harvest", fruit["harvest_window"]),
         ("📦", "Grading & packing", "Sort, grade and pack"),
         ("❄️", "Cold chain", "Protect fruit quality"),
-        ("🚢", "Karachi dispatch", f"{inland_days + port_days:.1f} days planned"),
+        ("🚢", "Export port dispatch", f"{inland_days + port_days:.1f} days planned"),
         ("🌍", "Buyer market", destination),
     ]):
         with col:
@@ -165,7 +165,7 @@ with tab_dashboard:
             st.session_state["fruit_export_name"] = fruit_name
         except Exception as exc:
             st.error(f"Could not calculate this shipment: {exc}")
-    if st.session_state.get("fruit_export_name") == fruit_name and "fruit_export_results" in st.session_state:
+    if st.session_state.get("fruit_export_signature") == current_signature and "fruit_export_results" in st.session_state:
         baseline = st.session_state["fruit_export_results"]["Baseline"]
         good = float(baseline["saleable_kg"].mean())
         downgraded = float(baseline["downgraded_kg"].mean())
@@ -235,8 +235,8 @@ with tab_finance:
         f3.metric("Estimated net profit / loss", f"PKR {net_profit:,.0f}")
         f4.metric("Profit margin", f"{(net_profit / expected_revenue * 100):.1f}%" if expected_revenue else "—")
         finance_frame = pd.DataFrame({
-            "Financial item":["Expected sales revenue","Fruit procurement","Packing & logistics","Estimated net profit / loss"],
-            "PKR":[expected_revenue,-procurement,-packing_cost,net_profit]
+            "Financial item":["Expected sales revenue","Fruit procurement","Packing & logistics","Expected disruption cost","Estimated net profit / loss"],
+            "PKR":[expected_revenue,-procurement,-packing_cost,-disruption_cost,net_profit]
         })
         fig = px.bar(finance_frame, x="Financial item", y="PKR", color="Financial item",
                      color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83"])
@@ -254,6 +254,34 @@ with tab_finance:
         else:
             st.success("Under the current assumptions, this shipment is projected to generate a positive operating margin.")
 
+with tab_risk:
+    st.markdown("### Shipment risk and operating strategy comparison")
+    st.caption("The Monte Carlo engine runs thousands of possible shipment outcomes for your selected fruit. Compare practical business strategies without needing to interpret the mathematics.")
+    if st.session_state.get("fruit_export_signature") != current_signature or "fruit_export_policy_table" not in st.session_state:
+        st.info("Run the export risk analysis first. The results will compare baseline operations with faster transport, improved cold chain, backup logistics and a combined strategy.")
+    else:
+        policy_table = st.session_state["fruit_export_policy_table"].copy()
+        st.markdown("#### Which strategy reduces expected loss?")
+        best_row = policy_table.sort_values("Expected loss (PKR)").iloc[0]
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Lowest expected loss", str(best_row["Policy"]))
+        r2.metric("Expected loss", f"PKR {best_row['Expected loss (PKR)']:,.0f}")
+        r3.metric("Net savings vs baseline", f"PKR {best_row['Net savings vs baseline (PKR)']:,.0f}")
+        risk_chart = px.bar(policy_table, x="Policy", y="Expected loss (PKR)", color="Policy",
+                            title="Expected financial loss by export strategy",
+                            color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83","#8b7651"])
+        risk_chart.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=45,b=10))
+        st.plotly_chart(risk_chart, use_container_width=True)
+        st.markdown("#### Strategy performance")
+        st.dataframe(policy_table.style.format({
+            "Expected loss (PKR)":"PKR {:,.0f}", "VaR 95% (PKR)":"PKR {:,.0f}",
+            "CVaR 95% (PKR)":"PKR {:,.0f}", "Spoilage probability (%)":"{:.1f}%",
+            "Expected unsaleable (kg)":"{:,.0f}", "Expected downgrade (kg)":"{:,.0f}",
+            "Policy cost (PKR)":"PKR {:,.0f}", "Avoided spoilage vs baseline (kg)":"{:,.0f}",
+            "Net savings vs baseline (PKR)":"PKR {:,.0f}"
+        }), hide_index=True, use_container_width=True)
+        st.caption(f"Simulation runs: {analysis_runs:,}. Results are scenario estimates based on the selected fruit sensitivity assumptions and shipment inputs, not measured shipment outcomes.")
+        
 st.write("")
 st.markdown("---")
 st.caption("Hero photograph: ‘Pakistan Orange Seller’, Steve Evans, CC BY 2.0, via Wikimedia Commons. Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
