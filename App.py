@@ -18,6 +18,7 @@ if str(SRC) not in sys.path:
 
 from ui_shared import get_config
 from policy_comparison import compare_policies
+from fruit_photos import ensure_photos, download_hero, find_photo, load_credits, credit_text
 
 @st.cache_data(show_spinner=False, max_entries=24)
 def cached_policy_comparison(config_json):
@@ -35,6 +36,18 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+@st.cache_resource(show_spinner="Preparing fruit photographs (first start only)...", ttl=600)
+def prepare_photos():
+    """Download any missing fruit photos as PNG; retried every 10 minutes while some are missing."""
+    try:
+        ensure_photos(FRUITS, ROOT, log=lambda *_: None)
+        download_hero(ROOT, log=lambda *_: None)
+    except Exception:
+        pass
+    return True
+
+prepare_photos()
 
 LEAF = "#174a35"
 GREEN = "#2f704d"
@@ -59,7 +72,6 @@ h1,h2,h3,h4,p,li,label { color:var(--leaf); }
 .hero p { color:#f5f0df; max-width:760px; font-size:1rem; margin:0; }
 .panel { background:#fffaf0; border:1px solid #e9dfca; border-radius:18px; padding:17px 19px; height:100%; }
 .fruit-card { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:11px; height:100%; }
-.fruit-card img { width:100%; height:155px; object-fit:contain; border-radius:12px; background:#edf1e5; padding:10px; box-sizing:border-box; }
 .fruit-name { color:#174a35; font-weight:800; font-size:1rem; margin:.55rem 0 .15rem; }
 .fruit-copy { color:#687666; font-size:.82rem; line-height:1.48; min-height:0; margin:.3rem 0 .65rem; }
 .pill { display:inline-block; background:#edf1e5; color:#2f704d; border-radius:99px; padding:4px 9px; font-size:.72rem; font-weight:750; }
@@ -77,7 +89,7 @@ div[data-testid="stAlert"] { border-radius:13px; }
 """, unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner=False, ttl=600)
 def hero_background_css():
     """Hero banner from the local photo (assets/hero.jpg); plain green gradient if it is missing."""
     if HERO_FILE.is_file():
@@ -129,44 +141,20 @@ if "selling_price" not in st.session_state:
     apply_fruit_defaults(st.session_state["selected_fruit"])
 
 
-def find_fruit_photo(record):
-    """Return the local photograph for a fruit (JPEG/PNG/WebP in assets/fruits/), or None."""
-    configured = str(record.get("image") or "").strip()
-    if not configured:
-        return None
-    base = ROOT / configured
-    for ext in (".jpg", ".jpeg", ".png", ".webp"):
-        candidate = base.with_suffix(ext)
-        if candidate.is_file():
-            return candidate
-    return None
-
-
-def show_fruit_image(record, caption=None, compact=False):
-    """Show the fruit's own picture: local photo first, then its illustration, then an emoji tile.
-    Never fetches anything from the internet and never shows an error to the visitor."""
-    photo = find_fruit_photo(record)
+def show_fruit_image(name, record, with_credit=True):
+    """Show the fruit's own PNG photograph. If it is not available yet, show a plain neutral
+    tile with the fruit's name (no error message)."""
+    photo = find_photo(ROOT, name, record)
     if photo is not None:
         try:
+            caption = credit_text(load_credits(ROOT).get(name)) if with_credit else None
             st.image(str(photo), caption=caption, use_container_width=True)
             return
         except Exception:
             pass
-    configured = str(record.get("image") or "").strip()
-    svg = (ROOT / configured).with_suffix(".svg") if configured else None
-    if svg is not None and svg.is_file():
-        try:
-            data = base64.b64encode(svg.read_bytes()).decode()
-            label = str(record.get("name", "Fruit")).replace('"', "")
-            st.markdown(
-                f'<div class="fruit-card"><img src="data:image/svg+xml;base64,{data}" alt="{label} illustration"></div>',
-                unsafe_allow_html=True,
-            )
-            return
-        except OSError:
-            pass
     st.markdown(
-        '<div class="fruit-card" style="text-align:center;font-size:3.6rem;padding:34px 0">🍊</div>',
+        f'<div class="fruit-card" style="display:flex;align-items:center;justify-content:center;'
+        f'min-height:175px;font-weight:800;color:#2f704d;background:#edf1e5">{name}</div>',
         unsafe_allow_html=True,
     )
 
@@ -255,7 +243,7 @@ with tab_dashboard:
         </div>
         """, unsafe_allow_html=True)
     with right:
-        show_fruit_image({**fruit, "name": fruit_name}, fruit.get("image_credit") if find_fruit_photo(fruit) else None)
+        show_fruit_image(fruit_name, fruit)
     st.write("")
     st.markdown("### Export journey")
     st.caption(f"{fruit_name} shipment from Pakistan to {destination}. Route mode and transit duration are indicative planning assumptions, not a live carrier schedule.")
@@ -358,7 +346,7 @@ with tab_fruits:
         for col, (name, details) in zip(cols, fruit_items[start:start + 4]):
             with col:
                 with st.container(border=True):
-                    show_fruit_image({**details, "name": name}, compact=True)
+                    show_fruit_image(name, details, with_credit=False)
                     rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production rank not separately reported"
                     production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
                     st.markdown(f"**{name}**")
@@ -371,7 +359,7 @@ with tab_fruits:
     detail = FRUITS[detail_name]
     d1, d2 = st.columns([1, 1.5])
     with d1:
-        show_fruit_image({**detail, "name": detail_name}, detail.get("image_credit") if find_fruit_photo(detail) else None)
+        show_fruit_image(detail_name, detail)
     with d2:
         st.markdown(f"## {detail_name}")
         st.write(detail["description"])
