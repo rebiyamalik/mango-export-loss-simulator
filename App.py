@@ -95,44 +95,19 @@ def show_fruit_image(record, caption=None, compact=False):
     import base64
     import html
 
-    relative_path = str(record.get("image") or "").strip()
-    image_path = (ROOT / relative_path).resolve()
-    assets_root = (ROOT / "assets" / "fruits").resolve()
+    photo_url = str(record.get("photo_url") or "").strip()
     image_height = 145 if compact else 275
     frame_height = image_height + 12
     alt = html.escape(str(record.get("name") or caption or "Fruit photograph"), quote=True)
-
-    photo_url = str(record.get("photo_url") or "").strip()
-    local_ok = assets_root in image_path.parents and image_path.is_file()
-    fallback_markup = ""
-    if local_ok:
-        encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
-        fallback_markup = "data:image/svg+xml;base64," + encoded
-
-    if photo_url:
-        safe_url = html.escape(photo_url, quote=True)
-        if fallback_markup:
-            markup = (
-                '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
-                'onerror="this.onerror=null;this.src=&quot;' + fallback_markup + '&quot;;" '
-                'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
-                'border-radius:12px;background:#fffaf0;" />'
-            )
-        else:
-            markup = (
-                '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
-                'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
-                'border-radius:12px;background:#fffaf0;" />'
-            )
-    elif fallback_markup:
-        markup = (
-            '<img src="' + fallback_markup + '" alt="' + alt + '" '
-            'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:contain;'
-            'border-radius:12px;background:#fffaf0;" />'
-        )
-    else:
-        st.warning("No fruit image is configured for this item.")
+    if not photo_url:
+        st.info("A real photograph has not yet been sourced for this fruit.")
         return
+    safe_url = html.escape(photo_url, quote=True)
+    markup = (
+        '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
+        'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
+        'border-radius:12px;background:#fffaf0;" />'
+    )
     components.html(markup, height=frame_height, scrolling=False)
     if caption:
         st.caption(caption)
