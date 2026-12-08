@@ -24,59 +24,6 @@ def cached_policy_comparison(config_json):
     config = replace(get_config(), **config_values)
     return compare_policies(config)
 
-@st.cache_data(show_spinner=False, ttl=86400, max_entries=40)
-def fetch_photo_bytes(url, local_path):
-    """Load a fruit photograph from the local assets folder, downloading it once if absent."""
-    import requests
-    from PIL import Image
-    from io import BytesIO
-    from urllib.parse import urlparse, unquote
-
-    destination = Path(local_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.is_file():
-        try:
-            with Image.open(destination) as image:
-                image.load()
-                return destination.read_bytes()
-        except Exception:
-            destination.unlink(missing_ok=True)
-
-    headers = {"User-Agent": "PakistanFruitExportSimulator/1.0 (educational export dashboard)"}
-    candidates = [url]
-    parsed = urlparse(url)
-    if parsed.netloc.lower().endswith("wikimedia.org") and "/Special:FilePath/" in parsed.path:
-        filename = unquote(parsed.path.split("/Special:FilePath/", 1)[1])
-        api = "https://commons.wikimedia.org/w/api.php"
-        meta = requests.get(api, params={
-            "action": "query", "format": "json", "titles": "File:" + filename,
-            "prop": "imageinfo", "iiprop": "url", "iiurlwidth": 1200,
-        }, headers=headers, timeout=20)
-        meta.raise_for_status()
-        pages = meta.json().get("query", {}).get("pages", {})
-        for page in pages.values():
-            info = (page.get("imageinfo") or [{}])[0]
-            if info.get("thumburl"):
-                candidates.insert(0, info["thumburl"])
-            if info.get("url"):
-                candidates.append(info["url"])
-
-    last_error = None
-    for candidate in dict.fromkeys(candidates):
-        try:
-            response = requests.get(candidate, timeout=25, headers=headers)
-            response.raise_for_status()
-            image = Image.open(BytesIO(response.content))
-            image.load()
-            output = BytesIO()
-            image.convert("RGB").save(output, format="JPEG", quality=88, optimize=True)
-            photo_bytes = output.getvalue()
-            destination.write_bytes(photo_bytes)
-            return photo_bytes
-        except Exception as exc:
-            last_error = exc
-    raise RuntimeError("No valid photograph could be retrieved from the configured source.") from last_error
-
 CATALOG_PATH = ROOT / "data" / "fruits_catalog.json"
 with CATALOG_PATH.open("r", encoding="utf-8") as handle:
     FRUITS = json.load(handle)
@@ -150,21 +97,21 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Display a locally stored fruit photograph; fetch and save it only when first needed."""
-    photo_url = str(record.get("photo_url") or "").strip()
-    illustration_path = str(record.get("image") or "").strip()
-    if not photo_url:
-        st.info("No real photograph is configured for this fruit.")
+    """Display a photograph already committed in the repository; never fetch at runtime."""
+    configured_path = str(record.get("image") or "").strip()
+    local_photo = ROOT / configured_path if configured_path else None
+    if local_photo and local_photo.suffix.lower() == ".svg":
+        local_photo = local_photo.with_suffix(".jpg")
+    if not local_photo or not local_photo.is_file():
+        st.info("Local photograph is not installed yet. Run: python scripts/download_fruit_photos.py")
         return
     try:
-        # Keep the catalogue's SVG illustration separate; photographs are stored as JPG files.
-        relative = Path(illustration_path)
-        filename = relative.stem if relative.suffix.lower() == ".svg" else relative.stem
-        local_photo = ROOT / "assets" / "fruits" / f"{filename}.jpg"
-        photo = fetch_photo_bytes(photo_url, str(local_photo))
-        st.image(photo, caption=caption, use_container_width=True)
-    except Exception as exc:
-        st.warning(f"Photograph could not be saved locally yet. Check the internet connection and photo source. ({type(exc).__name__})")
+        from PIL import Image
+        with Image.open(local_photo) as image:
+            image.verify()
+        st.image(str(local_photo), caption=caption, use_container_width=True)
+    except Exception:
+        st.warning(f"The local photograph for {record.get('name', 'this fruit')} is invalid. Re-run the photo download script.")
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
