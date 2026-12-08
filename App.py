@@ -110,17 +110,25 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Render a verified real photograph; never silently substitute an illustration."""
+    """Render a validated real photo locally in a compact, fixed-height frame."""
+    import base64
     photo_url = str(record.get("photo_url") or "").strip()
     if not photo_url:
         st.info("A verified real photograph is not configured for this fruit yet.")
         return
     try:
         photo = fetch_photo_bytes(photo_url)
-        st.image(photo, use_container_width=True, caption=caption)
+        encoded = base64.b64encode(photo).decode("ascii")
+        height = 150 if compact else 285
+        markup = (
+            '<img src="data:image/jpeg;base64,' + encoded + '" alt="' + str(record.get("name", "Fruit")) + '" '
+            'style="display:block;width:100%;height:' + str(height) + 'px;object-fit:cover;border-radius:12px;background:#fffaf0;" />'
+        )
+        components.html(markup, height=height + 8, scrolling=False)
+        if caption:
+            st.caption(caption)
     except Exception:
-        st.warning("This fruit photograph could not be loaded from its source. No illustration is being substituted.")
-
+        st.warning("This real fruit photograph could not be retrieved. No illustration is being substituted.")
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
@@ -289,14 +297,17 @@ with tab_fruits:
     st.caption("Twenty fruit profiles from Pakistan’s production and export portfolio. Export rank varies by year and HS-code grouping; this is not a strict top-twenty export-value ranking.")
     fruit_items = list(FRUITS.items())
     for start in range(0, len(fruit_items), 4):
-        cols = st.columns(4)
+        cols = st.columns(4, gap="small")
         for col, (name, details) in zip(cols, fruit_items[start:start + 4]):
             with col:
-                st.markdown('<div class="fruit-card">', unsafe_allow_html=True)
-                show_fruit_image(details, compact=True)
-                rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production data not separately reported"
-                production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
-                st.markdown(f'<div class="fruit-name">{rank_text} · {name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">{production_text}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
+                with st.container(border=True):
+                    show_fruit_image(details, compact=True)
+                    rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production data not separately reported"
+                    production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
+                    st.markdown(f"**{rank_text} · {name}**")
+                    st.caption(details["short_description"])
+                    st.caption(production_text)
+                    st.caption(f"Harvest · {details['harvest_window']} · Shelf life: {details['shelf_life']}")
     st.divider()
     detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), key="fruit_detail_select", on_change=sync_fruit_from_library)
     detail = FRUITS[detail_name]
