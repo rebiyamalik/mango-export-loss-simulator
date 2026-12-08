@@ -54,7 +54,7 @@ h1,h2,h3,h4,p,li,label { color:var(--leaf); }
 .fruit-card { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:11px; height:100%; }
 .fruit-card img { width:100%; height:155px; object-fit:cover; border-radius:12px; }
 .fruit-name { color:#174a35; font-weight:800; font-size:1rem; margin:.55rem 0 .15rem; }
-.fruit-copy { color:#687666; font-size:.82rem; min-height:3.2rem; }
+.fruit-copy { color:#687666; font-size:.82rem; line-height:1.48; min-height:0; margin:.3rem 0 .65rem; }
 .pill { display:inline-block; background:#edf1e5; color:#2f704d; border-radius:99px; padding:4px 9px; font-size:.72rem; font-weight:750; }
 .section-kicker { color:#8a7a4b; text-transform:uppercase; letter-spacing:.12em; font-size:.68rem; font-weight:800; }
 div[data-testid="stAlert"] { border-radius:13px; }
@@ -98,21 +98,41 @@ def show_fruit_image(record, caption=None, compact=False):
     relative_path = str(record.get("image") or "").strip()
     image_path = (ROOT / relative_path).resolve()
     assets_root = (ROOT / "assets" / "fruits").resolve()
-
-    # Only allow image files inside assets/fruits.
-    if assets_root not in image_path.parents or not image_path.is_file():
-        st.warning("Local fruit artwork is missing: " + html.escape(relative_path))
-        return
-
-    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
     image_height = 145 if compact else 275
     frame_height = image_height + 12
-    alt = html.escape(str(record.get("name") or caption or "Fruit illustration"), quote=True)
-    markup = (
-        '<img src="data:image/svg+xml;base64,' + encoded + '" alt="' + alt + '" '
-        'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:contain;'
-        'border-radius:12px;background:#fffaf0;" />'
-    )
+    alt = html.escape(str(record.get("name") or caption or "Fruit photograph"), quote=True)
+
+    photo_url = str(record.get("photo_url") or "").strip()
+    local_ok = assets_root in image_path.parents and image_path.is_file()
+    fallback_markup = ""
+    if local_ok:
+        encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+        fallback_markup = "data:image/svg+xml;base64," + encoded
+
+    if photo_url:
+        safe_url = html.escape(photo_url, quote=True)
+        if fallback_markup:
+            markup = (
+                '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
+                'onerror="this.onerror=null;this.src=&quot;' + fallback_markup + '&quot;;" '
+                'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
+                'border-radius:12px;background:#fffaf0;" />'
+            )
+        else:
+            markup = (
+                '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
+                'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
+                'border-radius:12px;background:#fffaf0;" />'
+            )
+    elif fallback_markup:
+        markup = (
+            '<img src="' + fallback_markup + '" alt="' + alt + '" '
+            'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:contain;'
+            'border-radius:12px;background:#fffaf0;" />'
+        )
+    else:
+        st.warning("No fruit image is configured for this item.")
+        return
     components.html(markup, height=frame_height, scrolling=False)
     if caption:
         st.caption(caption)
@@ -288,7 +308,7 @@ with tab_fruits:
             with col:
                 st.markdown('<div class="fruit-card">', unsafe_allow_html=True)
                 show_fruit_image(details, compact=True)
-                rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "No separate production rank"
+                rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production data not separately reported"
                 production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
                 st.markdown(f'<div class="fruit-name">{rank_text} · {name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">{production_text}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
     st.divider()
@@ -309,8 +329,8 @@ with tab_fruits:
         st.caption(f"FY2025–26 fruit export quantity/value (provisional July–March): {detail['fruit_export_quantity_000_tonnes_2025_26_provisional']:,} thousand tonnes / PKR {detail['fruit_export_value_pkr_million_2025_26_provisional']:,} million. This is a national total, not this fruit's individual export figure.")
         st.caption("Production source: " + detail["production_period"] + ". Export source: " + detail["fruit_export_aggregate_source"] + ".")
         st.caption("Full-year national fruit export comparison: FY2025–26 USD " + str(detail["national_fruit_exports_fy26_usd_thousand"]) + " thousand vs FY2024–25 USD " + str(detail["national_fruit_exports_fy25_usd_thousand"]) + " thousand (" + str(detail["national_fruit_export_change_pct_fy26_vs_fy25"]) + "%).")
-        st.markdown(f"**Pakistan export rank:** #{detail['export_rank_group']} · {detail['export_rank_label']}")
-        st.caption(f"2024–25 export group value: US$ {detail['export_group_value_usd_million_2024_25']} million. {detail['export_rank_note']}")
+        st.markdown("**FY2025–26 export status:** " + str(detail.get("export_rank_label") or "No separate fruit-level export rank published"))
+        st.caption(detail.get("export_rank_note", "No separately verified fruit-level export value is available."))
         st.markdown("**Pakistan export destinations:** " + ", ".join(detail["export_destinations"]))
         st.caption(f"Destination data: {detail['destination_data_year']} · {detail['destination_data_source']}")
         st.markdown(f"**Main growing regions:** {detail['origin']}")
