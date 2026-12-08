@@ -33,9 +33,10 @@ def fetch_photo_bytes(url):
     response.raise_for_status()
     if not response.headers.get("content-type", "").lower().startswith("image/"):
         raise ValueError("Photo source did not return an image.")
-    image = Image.open(BytesIO(response.content))
-    image.verify()
-    return response.content
+    image = Image.open(BytesIO(response.content)).convert("RGB")
+    output = BytesIO()
+    image.save(output, format="JPEG", quality=88, optimize=True)
+    return output.getvalue()
 
 CATALOG_PATH = ROOT / "data" / "fruits_catalog.json"
 with CATALOG_PATH.open("r", encoding="utf-8") as handle:
