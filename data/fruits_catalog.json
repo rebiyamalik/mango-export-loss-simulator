@@ -8,13 +8,14 @@
     "shelf_life": "About 1–3 weeks under a suitable controlled cold chain; shorter at ambient temperature",
     "export_window": "May–September, with Sindhri early and Chaunsa later in the season",
     "handling": "Harvest mature-green, de-sap, grade, apply approved post-harvest treatment and maintain cultivar-appropriate temperature; avoid chilling injury.",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Sindhri_Mango.JPG/960px-Sindhri_Mango.JPG",
-    "image_credit": "Sindhri mango photograph · Wikimedia Commons",
+    "image": "assets/fruits/mango.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 120,
     "planning_reefer_temp_c": 10,
     "planning_salvage_pkr_kg": 20,
-    "image_fallback": "https://loremflickr.com/900/650/Mango,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Kinnow / Citrus": {
     "short_description": "Pakistan’s major citrus export group, especially the seed-rich Kinnow mandarin from Punjab.",
@@ -25,13 +26,14 @@
     "shelf_life": "Around 4–8 weeks under appropriate refrigerated storage; several weeks depending on treatment and conditions",
     "export_window": "December–February is a common peak window",
     "handling": "Avoid rind punctures and stem-end damage; use clean, ventilated cartons and manage humidity and temperature to limit decay and water loss.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kinno.JPG",
-    "image_credit": "Mandarin citrus · Wikimedia Commons",
+    "image": "assets/fruits/kinnow.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 180,
     "planning_farm_price_pkr_kg": 65,
     "planning_reefer_temp_c": 5,
     "planning_salvage_pkr_kg": 10,
-    "image_fallback": "https://loremflickr.com/900/650/Kinnow,Citrus,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Dates": {
     "short_description": "A major dry-fruit export crop, with Aseel and other commercial varieties from Sindh and Balochistan.",
@@ -42,13 +44,14 @@
     "shelf_life": "Several months when properly dried, packed and stored; fresh dates are much more perishable",
     "export_window": "Year-round for properly dried/packed dates; fresh dates are seasonal",
     "handling": "Separate fresh, semi-dry and dried grades; control moisture, insects and mould, and use food-grade moisture-barrier packaging.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Dates.jpg",
-    "image_credit": "Dates · Wikimedia Commons",
+    "image": "assets/fruits/dates.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 450,
     "planning_farm_price_pkr_kg": 180,
     "planning_reefer_temp_c": 8,
     "planning_salvage_pkr_kg": 40,
-    "image_fallback": "https://loremflickr.com/900/650/Dates,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Banana": {
     "short_description": "A high-volume tropical fruit crop grown mainly in Sindh, with a short post-harvest window.",
@@ -59,13 +62,14 @@
     "shelf_life": "About 2–4 weeks at suitable controlled temperatures; only days at warm ambient conditions once ripe",
     "export_window": "Year-round subject to supply, maturity and destination demand",
     "handling": "Harvest mature-green, de-hand carefully, wash and pack without pressure damage; avoid chilling temperatures and control ethylene exposure.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Banana_pakistan.JPG",
-    "image_credit": "Banana · Wikimedia Commons",
+    "image": "assets/fruits/banana.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 160,
     "planning_farm_price_pkr_kg": 55,
     "planning_reefer_temp_c": 13,
     "planning_salvage_pkr_kg": 8,
-    "image_fallback": "https://loremflickr.com/900/650/Banana,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Guava": {
     "short_description": "A fragrant fruit with strong domestic production and export opportunities in fresh and processed forms.",
@@ -76,13 +80,14 @@
     "shelf_life": "Approximately 2–3 weeks under suitable refrigeration; shorter after ripening or rough handling",
     "export_window": "Mainly autumn and winter, depending on region and cultivar",
     "handling": "Pick at mature-green to colour-break stage for distant markets; avoid compression, pre-cool promptly and use protective packaging.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Guava_(Amrood).JPG",
-    "image_credit": "Guava · Wikimedia Commons",
+    "image": "assets/fruits/guava.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 200,
     "planning_farm_price_pkr_kg": 70,
     "planning_reefer_temp_c": 8,
     "planning_salvage_pkr_kg": 12,
-    "image_fallback": "https://loremflickr.com/900/650/Guava,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Apple": {
     "short_description": "A highland fruit crop from Balochistan, Khyber Pakhtunkhwa and northern valleys.",
@@ -93,13 +98,14 @@
     "shelf_life": "Several weeks to months in managed cold or controlled-atmosphere storage; much shorter at ambient temperature",
     "export_window": "Late summer through autumn, with stored fruit extending availability",
     "handling": "Harvest at cultivar-specific maturity, avoid impact bruising, sort by size and defects, and maintain high humidity with suitable refrigeration.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Apples_from_Swat.JPG",
-    "image_credit": "Red apple · Wikimedia Commons",
+    "image": "assets/fruits/apple.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 250,
     "planning_farm_price_pkr_kg": 90,
     "planning_reefer_temp_c": 1,
     "planning_salvage_pkr_kg": 15,
-    "image_fallback": "https://loremflickr.com/900/650/Apple,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Grapes": {
     "short_description": "A premium table-fruit crop from Balochistan and northern Pakistan, requiring careful post-harvest handling.",
@@ -110,13 +116,14 @@
     "shelf_life": "About 2–6 weeks under a well-managed cold chain; highly dependent on cultivar and sulphur-dioxide protocols where permitted",
     "export_window": "Summer to early autumn",
     "handling": "Harvest dry bunches, avoid berry compression, pre-cool rapidly, maintain high relative humidity and use destination-compliant decay-control protocols.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Grapes_Green.JPG",
-    "image_credit": "Table grapes · Wikimedia Commons",
+    "image": "assets/fruits/grapes.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 350,
     "planning_farm_price_pkr_kg": 150,
     "planning_reefer_temp_c": 1,
     "planning_salvage_pkr_kg": 20,
-    "image_fallback": "https://loremflickr.com/900/650/Grapes,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Apricot": {
     "short_description": "A seasonal stone fruit from northern valleys, marketed fresh and in dried form.",
@@ -127,13 +134,14 @@
     "shelf_life": "Fresh: roughly 1–3 weeks refrigerated; dried: several months when moisture is controlled",
     "export_window": "Fresh fruit in summer; dried product can be marketed year-round",
     "handling": "For fresh exports harvest firm-mature, shade immediately, avoid stacking pressure and cool quickly; dry product needs moisture-proof packaging.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Hunza_Apricot.jpg",
-    "image_credit": "Apricot · Wikimedia Commons",
+    "image": "assets/fruits/apricot.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 280,
     "planning_farm_price_pkr_kg": 110,
     "planning_reefer_temp_c": 1,
     "planning_salvage_pkr_kg": 15,
-    "image_fallback": "https://loremflickr.com/900/650/Apricot,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Peach": {
     "short_description": "A delicate summer stone fruit grown in Swat and other northern and upland areas.",
@@ -144,13 +152,14 @@
     "shelf_life": "About 2–4 weeks under suitable refrigeration; less for soft-ripe fruit",
     "export_window": "Summer, with timing varying by altitude",
     "handling": "Harvest firm-mature fruit, use shallow protective trays, minimise handling and maintain a continuous cold chain.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Peaches_in_Pakistan.jpg",
-    "image_credit": "Peaches · Wikimedia Commons",
+    "image": "assets/fruits/peach.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 120,
     "planning_reefer_temp_c": 1,
     "planning_salvage_pkr_kg": 15,
-    "image_fallback": "https://loremflickr.com/900/650/Peach,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Pomegranate": {
     "short_description": "A premium arid-region fruit with attractive arils and good potential for fresh and processed markets.",
@@ -161,13 +170,14 @@
     "shelf_life": "Around 1–3 months under suitable cool storage; varies with cultivar, maturity and humidity",
     "export_window": "Autumn to winter",
     "handling": "Harvest fully coloured mature fruit, avoid rind cuts and bruising, sort for cracks and decay, and store under controlled cool conditions.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anar.jpg",
-    "image_credit": "Pomegranate · Wikimedia Commons",
+    "image": "assets/fruits/pomegranate.svg",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 320,
     "planning_farm_price_pkr_kg": 125,
     "planning_reefer_temp_c": 5,
     "planning_salvage_pkr_kg": 20,
-    "image_fallback": "https://loremflickr.com/900/650/Pomegranate,fruit"
+    "image_fallback": "",
+    "image_type": "illustration"
   },
   "Lychee": {
     "short_description": "A premium, delicate summer fruit from Punjab and northern growing belts.",
@@ -178,13 +188,14 @@
     "shelf_life": "About 1–3 weeks with rapid pre-cooling and suitable refrigerated storage; much shorter in ambient conditions",
     "export_window": "Late spring to early summer",
     "handling": "Harvest fully coloured fruit in clusters, keep shaded, pre-cool promptly and use moisture-retentive packaging to limit rind browning.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lychee1.JPG",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Lychee%20fruit%20and%20seed.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/lychee.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 500,
     "planning_farm_price_pkr_kg": 220,
     "planning_reefer_temp_c": 5,
-    "planning_salvage_pkr_kg": 30
+    "planning_salvage_pkr_kg": 30,
+    "image_type": "illustration"
   },
   "Plum": {
     "short_description": "A seasonal stone fruit grown in upland and temperate production areas.",
@@ -195,13 +206,14 @@
     "shelf_life": "Roughly 2–4 weeks under suitable refrigeration; dried plums keep much longer when moisture is controlled",
     "export_window": "Late spring through summer; dried product can be sold beyond the fresh season",
     "handling": "Harvest firm-mature, avoid compression, sort by size and defects, pre-cool and maintain a consistent cold chain.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Plum.JPG",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Plum%20fruit.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/plum.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 260,
     "planning_farm_price_pkr_kg": 100,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_type": "illustration"
   },
   "Cherry": {
     "short_description": "A high-value, short-season fruit from cool northern valleys.",
@@ -212,13 +224,14 @@
     "shelf_life": "About 1–3 weeks under a continuous near-zero cold chain; shorter if warm or wet",
     "export_window": "Early summer, varying by valley and altitude",
     "handling": "Pick dry fruit with stems where required, avoid washing before storage unless properly dried, hydro-cool or pre-cool rapidly and use ventilated protective packs.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Cherry%20fruit%2001.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Cherries.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/cherry.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 650,
     "planning_farm_price_pkr_kg": 300,
     "planning_reefer_temp_c": 0,
-    "planning_salvage_pkr_kg": 35
+    "planning_salvage_pkr_kg": 35,
+    "image_type": "illustration"
   },
   "Muskmelon": {
     "short_description": "A warm-season melon crop from Punjab and Sindh with domestic and regional trade potential.",
@@ -229,13 +242,14 @@
     "shelf_life": "About 1–3 weeks depending on cultivar, maturity and refrigeration",
     "export_window": "Spring to early summer",
     "handling": "Harvest at buyer-specified maturity, avoid stacking pressure, keep fruit shaded and cool promptly; separate climacteric types from sensitive cargo.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sarda.JPG",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Muskmelon%20Fruit.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/muskmelon.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 140,
     "planning_farm_price_pkr_kg": 45,
     "planning_reefer_temp_c": 4,
-    "planning_salvage_pkr_kg": 8
+    "planning_salvage_pkr_kg": 8,
+    "image_type": "illustration"
   },
   "Watermelon": {
     "short_description": "A large-volume summer fruit grown across irrigated plains and marketed regionally.",
@@ -246,13 +260,14 @@
     "shelf_life": "Around 2–3 weeks when mature and kept at suitable temperatures; cut fruit is highly perishable",
     "export_window": "Spring and early summer",
     "handling": "Harvest mature fruit, avoid drops and rolling impacts, grade for rind defects and maintain moderate cool storage without chilling injury.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Watermelon-1.JPG",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Watermelon%20fruit%20image.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/watermelon.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 100,
     "planning_farm_price_pkr_kg": 30,
     "planning_reefer_temp_c": 10,
-    "planning_salvage_pkr_kg": 5
+    "planning_salvage_pkr_kg": 5,
+    "image_type": "illustration"
   },
   "Fig": {
     "short_description": "A niche fresh and dried fruit from arid and upland production pockets.",
@@ -263,13 +278,14 @@
     "shelf_life": "Fresh: about 1–2 weeks refrigerated; dried: several months in moisture-controlled packaging",
     "export_window": "Fresh in summer; dried figs can be marketed year-round",
     "handling": "Pick gently at commercial maturity, use shallow trays and rapid cooling for fresh fruit; dry hygienically and protect dried product from moisture and insects.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/A%20Fig%20Fruit.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Fig%20fruites.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/fig.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 550,
     "planning_farm_price_pkr_kg": 220,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 25
+    "planning_salvage_pkr_kg": 25,
+    "image_type": "illustration"
   },
   "Strawberry": {
     "short_description": "A delicate winter and spring berry crop with strong value but demanding cold-chain needs.",
@@ -280,13 +296,14 @@
     "shelf_life": "Usually about 5–10 days under near-zero refrigerated conditions; shorter without immediate cooling",
     "export_window": "Winter to early spring",
     "handling": "Pick dry berries into final packs, avoid overfilling, pre-cool immediately and maintain a continuous cold chain with high hygiene.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberries%20in%20Pakistan.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry%20Pakistani.JPG",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/strawberry.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 700,
     "planning_farm_price_pkr_kg": 350,
     "planning_reefer_temp_c": 0,
-    "planning_salvage_pkr_kg": 30
+    "planning_salvage_pkr_kg": 30,
+    "image_type": "illustration"
   },
   "Persimmon": {
     "short_description": "A late-season fruit with emerging niche export and processing potential.",
@@ -297,13 +314,14 @@
     "shelf_life": "About 2–4 weeks under suitable refrigerated storage; cultivar and ripeness strongly affect life",
     "export_window": "Autumn to early winter",
     "handling": "Harvest carefully at cultivar-specific maturity, grade for surface damage and use controlled cool storage; manage astringency where relevant.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Persimmon%20-%20seasonal%20fruit%20of%20Pakistan.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Fuyu%20Persimmon%20(Diospyros%20Kaki).jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/persimmon.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 130,
     "planning_reefer_temp_c": 2,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_type": "illustration"
   },
   "Loquat": {
     "short_description": "An early-season subtropical fruit with a short fresh-market window.",
@@ -314,13 +332,14 @@
     "shelf_life": "About 1–2 weeks under suitable refrigeration; shorter at warm temperatures",
     "export_window": "Late winter to spring",
     "handling": "Harvest at full colour but firm, use shallow packs, avoid compression and cool promptly; remove damaged fruit to limit decay.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Loquat-0.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Loquat%20fruit%20and%20foliage%20(Eriobotrya%20japonica).jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/loquat.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 320,
     "planning_farm_price_pkr_kg": 140,
     "planning_reefer_temp_c": 3,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_type": "illustration"
   },
   "Ber (Indian Jujube)": {
     "short_description": "A hardy winter fruit from arid and semi-arid parts of Punjab and Sindh.",
@@ -331,12 +350,13 @@
     "shelf_life": "About 1–3 weeks under suitable cool storage, depending on cultivar and maturity",
     "export_window": "Winter to early spring",
     "handling": "Harvest at market maturity, sort by size and colour, avoid skin abrasions and use ventilated protective packaging with cool storage.",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Indian%20Jujube.jpg",
-    "image_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Jujube%20fruit.jpg",
-    "image_credit": "Wikimedia Commons · see source file page for creator and licence",
+    "image": "assets/fruits/ber.svg",
+    "image_fallback": "",
+    "image_credit": "Local illustrative fruit artwork",
     "planning_export_price_pkr_kg": 180,
     "planning_farm_price_pkr_kg": 65,
     "planning_reefer_temp_c": 5,
-    "planning_salvage_pkr_kg": 8
+    "planning_salvage_pkr_kg": 8,
+    "image_type": "illustration"
   }
 }
