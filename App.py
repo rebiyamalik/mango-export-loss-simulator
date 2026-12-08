@@ -26,19 +26,42 @@ def cached_policy_comparison(config_json):
 
 @st.cache_data(show_spinner=False, ttl=86400, max_entries=40)
 def fetch_photo_bytes(url):
+    """Resolve Wikimedia Special:FilePath URLs through Commons API, then validate bytes."""
     import requests
     from PIL import Image
     from io import BytesIO
-    response = requests.get(url, timeout=12, headers={"User-Agent": "PakistanFruitExportSimulator/1.0"})
-    response.raise_for_status()
-    # Some Wikimedia redirects return a generic content-type despite valid image bytes.
-    # Validate the actual file with Pillow instead of rejecting it based on the header.
-    image = Image.open(BytesIO(response.content))
-    image.load()
-    image = image.convert("RGB")
-    output = BytesIO()
-    image.save(output, format="JPEG", quality=88, optimize=True)
-    return output.getvalue()
+    from urllib.parse import urlparse, unquote
+    headers = {"User-Agent": "PakistanFruitExportSimulator/1.0 (educational export dashboard)"}
+    candidates = [url]
+    parsed = urlparse(url)
+    if parsed.netloc.lower().endswith("wikimedia.org") and "/Special:FilePath/" in parsed.path:
+        filename = unquote(parsed.path.split("/Special:FilePath/", 1)[1])
+        api = "https://commons.wikimedia.org/w/api.php"
+        meta = requests.get(api, params={
+            "action": "query", "format": "json", "titles": "File:" + filename,
+            "prop": "imageinfo", "iiprop": "url", "iiurlwidth": 1200,
+        }, headers=headers, timeout=15)
+        meta.raise_for_status()
+        pages = meta.json().get("query", {}).get("pages", {})
+        for page in pages.values():
+            info = (page.get("imageinfo") or [{}])[0]
+            if info.get("thumburl"):
+                candidates.insert(0, info["thumburl"])
+            if info.get("url"):
+                candidates.append(info["url"])
+    last_error = None
+    for candidate in dict.fromkeys(candidates):
+        try:
+            response = requests.get(candidate, timeout=18, headers=headers)
+            response.raise_for_status()
+            image = Image.open(BytesIO(response.content))
+            image.load()
+            output = BytesIO()
+            image.convert("RGB").save(output, format="JPEG", quality=88, optimize=True)
+            return output.getvalue()
+        except Exception as exc:
+            last_error = exc
+    raise RuntimeError("No valid photograph could be retrieved from the configured source.") from last_error
 
 CATALOG_PATH = ROOT / "data" / "fruits_catalog.json"
 with CATALOG_PATH.open("r", encoding="utf-8") as handle:
@@ -122,8 +145,8 @@ def show_fruit_image(record, caption=None, compact=False):
         photo = fetch_photo_bytes(photo_url)
         height = 150 if compact else 285
         st.image(photo, caption=caption, use_container_width=True)
-    except Exception as exc:
-        st.warning(f"Photograph unavailable for this fruit. Source: {photo_url}")
+    except Exception:
+        st.warning("Real photograph temporarily unavailable. Check the fruit's photo source in the catalogue.")
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
