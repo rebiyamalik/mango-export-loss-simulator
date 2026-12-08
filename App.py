@@ -288,7 +288,9 @@ with tab_fruits:
             with col:
                 st.markdown('<div class="fruit-card">', unsafe_allow_html=True)
                 show_fruit_image(details, compact=True)
-                st.markdown(f'<div class="fruit-name">#{details["export_rank_group"]} · {name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">{details["export_rank_label"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p><p style="font-size:.76rem;color:#28533b;margin:.35rem 0 0"><b>Destinations:</b> {details["export_destinations"]}</p></div>', unsafe_allow_html=True)
+                rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "No separate production rank"
+                production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
+                st.markdown(f'<div class="fruit-name">{rank_text} · {name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">{production_text}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
     st.divider()
     detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), key="fruit_detail_select", on_change=sync_fruit_from_library)
     detail = FRUITS[detail_name]
@@ -298,6 +300,15 @@ with tab_fruits:
     with d2:
         st.markdown(f"## {detail_name}")
         st.write(detail["description"])
+        if detail.get("production_000_tonnes_2025_26_provisional") is not None:
+            st.markdown(f"**FY2025–26 provisional production:** {detail['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (July–March)")
+            st.markdown(f"**Production rank among separately reported fruits:** #{detail['production_rank_2025_26']}")
+        else:
+            st.info("A separate FY2025–26 production figure for this fruit was not available in the cited official table.")
+        st.markdown(f"**Pakistan total fruit exports (national aggregate):** USD {detail['national_fruit_exports_fy26_usd_thousand']:,} thousand")
+        st.caption(f"FY2025–26 fruit export quantity/value (provisional July–March): {detail['fruit_export_quantity_000_tonnes_2025_26_provisional']:,} thousand tonnes / PKR {detail['fruit_export_value_pkr_million_2025_26_provisional']:,} million. This is a national total, not this fruit's individual export figure.")
+        st.caption("Production source: " + detail["production_period"] + ". Export source: " + detail["fruit_export_aggregate_source"] + ".")
+        st.caption("Full-year national fruit export comparison: FY2025–26 USD " + str(detail["national_fruit_exports_fy26_usd_thousand"]) + " thousand vs FY2024–25 USD " + str(detail["national_fruit_exports_fy25_usd_thousand"]) + " thousand (" + str(detail["national_fruit_export_change_pct_fy26_vs_fy25"]) + "%).")
         st.markdown(f"**Pakistan export rank:** #{detail['export_rank_group']} · {detail['export_rank_label']}")
         st.caption(f"2024–25 export group value: US$ {detail['export_group_value_usd_million_2024_25']} million. {detail['export_rank_note']}")
         st.markdown("**Pakistan export destinations:** " + ", ".join(detail["export_destinations"]))
