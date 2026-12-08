@@ -33,7 +33,7 @@ GREEN = "#2f704d"
 GOLD = "#e5b83e"
 PAPER = "#fffaf0"
 MUTED = "#687666"
-SELLER_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_fruit_market.jpg"
+SELLER_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"
 
 st.markdown("""
 <style>
@@ -43,7 +43,7 @@ st.markdown("""
 [data-testid="stSidebar"] { background:#f4ead6; border-right:1px solid #e3d7bd; }
 [data-testid="stMetric"] { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:14px 16px; }
 h1,h2,h3,h4,p,li,label { color:var(--leaf); }
-.hero { background:linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),url("https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_fruit_market.jpg"); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
+.hero { background:linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),url("https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
 .hero .eyebrow { color:#f0d58b; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:800; }
 .hero h1 { color:#fffaf0; font-family:Georgia,serif; font-size:clamp(2rem,4vw,3.25rem); line-height:1.08; margin:.55rem 0; max-width:850px; }
 .hero p { color:#f5f0df; max-width:760px; font-size:1rem; margin:0; }
@@ -254,34 +254,6 @@ with tab_finance:
         else:
             st.success("Under the current assumptions, this shipment is projected to generate a positive operating margin.")
 
-with tab_risk:
-    st.markdown("### Shipment risk and operating strategy comparison")
-    st.caption("The Monte Carlo engine runs thousands of possible shipment outcomes for your selected fruit. Compare practical business strategies without needing to interpret the mathematics.")
-    if st.session_state.get("fruit_export_signature") != current_signature or "fruit_export_policy_table" not in st.session_state:
-        st.info("Run the export risk analysis first. The results will compare baseline operations with faster transport, improved cold chain, backup logistics and a combined strategy.")
-    else:
-        policy_table = st.session_state["fruit_export_policy_table"].copy()
-        st.markdown("#### Which strategy reduces expected loss?")
-        best_row = policy_table.sort_values("Expected loss (PKR)").iloc[0]
-        r1, r2, r3 = st.columns(3)
-        r1.metric("Lowest expected loss", str(best_row["Policy"]))
-        r2.metric("Expected loss", f"PKR {best_row['Expected loss (PKR)']:,.0f}")
-        r3.metric("Net savings vs baseline", f"PKR {best_row['Net savings vs baseline (PKR)']:,.0f}")
-        risk_chart = px.bar(policy_table, x="Policy", y="Expected loss (PKR)", color="Policy",
-                            title="Expected financial loss by export strategy",
-                            color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83","#8b7651"])
-        risk_chart.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=45,b=10))
-        st.plotly_chart(risk_chart, use_container_width=True)
-        st.markdown("#### Strategy performance")
-        st.dataframe(policy_table.style.format({
-            "Expected loss (PKR)":"PKR {:,.0f}", "VaR 95% (PKR)":"PKR {:,.0f}",
-            "CVaR 95% (PKR)":"PKR {:,.0f}", "Spoilage probability (%)":"{:.1f}%",
-            "Expected unsaleable (kg)":"{:,.0f}", "Expected downgrade (kg)":"{:,.0f}",
-            "Policy cost (PKR)":"PKR {:,.0f}", "Avoided spoilage vs baseline (kg)":"{:,.0f}",
-            "Net savings vs baseline (PKR)":"PKR {:,.0f}"
-        }), hide_index=True, use_container_width=True)
-        st.caption(f"Simulation runs: {analysis_runs:,}. Results are scenario estimates based on the selected fruit sensitivity assumptions and shipment inputs, not measured shipment outcomes.")
-        
 with tab_risk:
     st.markdown("### Shipment risk and operating strategy comparison")
     st.caption("The Monte Carlo engine evaluates thousands of possible shipment outcomes for the selected fruit. Compare practical business strategies without needing to interpret the mathematics.")
