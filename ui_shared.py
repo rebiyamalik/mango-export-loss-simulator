@@ -20,7 +20,7 @@ def get_config():
     return SimulationConfig(
         quantity_kg=float(st.session_state.get("quantity", 10000.0)),
         initial_price_pkr_per_kg=float(st.session_state.get("selling_price", 250.0)),
-        variety=st.session_state.get("variety", "Mango"),
+        variety=st.session_state.get("variety", "Kinnow / Citrus"),
         base_transit_days=inland + port + sea,
         inland_base_days=inland, port_base_days=port, sea_base_days=sea,
         delay_mean_days=float(st.session_state.get("delay_mean", 2.0)),
