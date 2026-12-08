@@ -11,9 +11,48 @@ from policy_comparison import compare_policies
 from risk_metrics import calculate_risk_metrics
 
 VARIETIES={
- "Sindhri":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Sindhri_Mango.JPG/960px-Sindhri_Mango.JPG","summary":"Large, elongated, golden-yellow mango known for sweet, juicy and aromatic flesh.","season":"Early-season cultivar","origin":"Sindh, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0. Commons description identifies Sindhri; later structured data also tags Langra, so treat as illustrative.","source":"https://commons.wikimedia.org/wiki/File:Sindhri_Mango.JPG"},
- "White Chaunsa":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Chaunsa.JPG/960px-Chaunsa.JPG","summary":"Late-season Chaunsa type valued for sweet, aromatic flesh and a soft texture.","season":"Late-season cultivar","origin":"Punjab, Pakistan","credit":"Jahanzaib Zai · CC BY-SA 3.0. Photo is labelled Chaunsa generally, not verified specifically as White Chaunsa.","source":"https://commons.wikimedia.org/wiki/File:Chaunsa.JPG"},
- "Anwar Ratol":{"image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Anwar_Ratole.JPG/960px-Anwar_Ratole.JPG","summary":"Smaller mango known for intense sweetness, strong aroma and smooth flesh.","season":"Seasonal cultivar","origin":"Punjab, Pakistan","credit":"Khalid Mahmood · CC BY-SA 3.0.","source":"https://commons.wikimedia.org/wiki/File:Anwar_Ratole.JPG"}
+ "Sindhri":{
+  "image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Sindhri_Mango.JPG/960px-Sindhri_Mango.JPG",
+  "summary":"Large, elongated mango with golden-yellow skin, juicy low-fibre flesh and a sweet, lightly tangy aroma.",
+  "season":"Harvest: early June–late July",
+  "origin":"Sindh, Pakistan",
+  "taste":"Sweet with a slight tang; aromatic and juicy.",
+  "features":"Large, elongated fruit; golden-yellow peel; medium-yellow pulp; relatively low fibre.",
+  "harvest_window":"Early June to late July (published cultivar window; region and weather affect timing).",
+  "export_window":"Usually June to early July in commercial availability guides; exports can vary by district, maturity and year.",
+  "shelf_life":"About 10–14 days as an indicative cold-chain planning range, not a guaranteed cultivar-specific result.",
+  "shelf_life_note":"Keep fruit carefully handled and under a suitable, uninterrupted mango cold chain. Ripeness, pulp temperature, disease and handling can shorten this estimate.",
+  "credit":"Khalid Mahmood · CC BY-SA 3.0. Commons description identifies Sindhri; later structured data also tags Langra, so treat photo as illustrative.",
+  "source":"https://commons.wikimedia.org/wiki/File:Sindhri_Mango.JPG"
+ },
+ "White Chaunsa":{
+  "image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Chaunsa.JPG/960px-Chaunsa.JPG",
+  "summary":"Late-season Chaunsa type with relatively thick skin, creamy pale pulp, rich sweetness and a strong fragrance.",
+  "season":"Harvest: mid-August–mid-September",
+  "origin":"Punjab, Pakistan",
+  "taste":"Richly sweet, aromatic and creamy.",
+  "features":"Medium-to-large fruit; relatively thick skin; pale or whitish-yellow pulp; valued for sweetness and late-season availability.",
+  "harvest_window":"Mid-August to mid-September for Sufaid (White) Chaunsa in the published cultivar calendar.",
+  "export_window":"Mainly August to September; some commercial availability calendars extend later depending on region and season.",
+  "shelf_life":"About 12–16 days as an indicative cold-chain planning range, not a guaranteed cultivar-specific result.",
+  "shelf_life_note":"A Pakistan government cluster report describes White Chaunsa as having thicker skin and better shelf life than SB Chaunsa. Actual duration still depends on maturity, treatment and temperature management.",
+  "credit":"Jahanzaib Zai · CC BY-SA 3.0. Photo is labelled Chaunsa generally, not verified specifically as White Chaunsa.",
+  "source":"https://commons.wikimedia.org/wiki/File:Chaunsa.JPG"
+ },
+ "Anwar Ratol":{
+  "image":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Anwar_Ratole.JPG/960px-Anwar_Ratole.JPG",
+  "summary":"Relatively small mango prized for intense sweetness, a distinctive aroma and smooth, very low-fibre flesh.",
+  "season":"Harvest: mid-June–late July",
+  "origin":"Punjab, Pakistan",
+  "taste":"Intensely sweet and strongly aromatic.",
+  "features":"Small, smooth-skinned fruit; very low fibre, especially beneath the skin; valued for its concentrated flavour.",
+  "harvest_window":"Mid-June to late July in the published cultivar calendar.",
+  "export_window":"Generally June to early July in commercial availability guides; late lots and regional conditions can extend the window.",
+  "shelf_life":"About 6–10 days as an indicative cold-chain planning range, not a guaranteed cultivar-specific result.",
+  "shelf_life_note":"Treat this as a more time-sensitive variety in shipment planning. Firm maturity, gentle handling and prompt cooling are important; verify actual batch life with exporter or packhouse records.",
+  "credit":"Khalid Mahmood · CC BY-SA 3.0.",
+  "source":"https://commons.wikimedia.org/wiki/File:Anwar_Ratole.JPG"
+ }
 }
 
 def get_config():
