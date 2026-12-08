@@ -88,14 +88,38 @@ def show_fruit_image(record, caption=None):
     else: st.warning("Photo could not be loaded right now. Fruit details and simulation remain available.")
     if caption: st.caption(caption)
 
+def sync_fruit_from_library():
+    selected = st.session_state.get("fruit_detail_select")
+    if selected in FRUITS:
+        st.session_state["selected_fruit"] = selected
+        st.session_state["selling_price"] = float(FRUITS[selected]["planning_export_price_pkr_kg"])
+        st.session_state["purchase_price"] = float(FRUITS[selected]["planning_farm_price_pkr_kg"])
+        st.session_state["cold_temp"] = float(FRUITS[selected]["planning_reefer_temp_c"])
+
+
+def sync_fruit_from_sidebar():
+    selected = st.session_state.get("selected_fruit")
+    if selected in FRUITS:
+        st.session_state["fruit_detail_select"] = selected
+        st.session_state["selling_price"] = float(FRUITS[selected]["planning_export_price_pkr_kg"])
+        st.session_state["purchase_price"] = float(FRUITS[selected]["planning_farm_price_pkr_kg"])
+        st.session_state["cold_temp"] = float(FRUITS[selected]["planning_reefer_temp_c"])
+
+
+st.session_state.setdefault("selected_fruit", list(FRUITS.keys())[1])
+st.session_state.setdefault("fruit_detail_select", st.session_state["selected_fruit"])
+st.session_state.setdefault("selling_price", float(FRUITS[st.session_state["selected_fruit"]]["planning_export_price_pkr_kg"]))
+st.session_state.setdefault("purchase_price", float(FRUITS[st.session_state["selected_fruit"]]["planning_farm_price_pkr_kg"]))
+st.session_state.setdefault("cold_temp", float(FRUITS[st.session_state["selected_fruit"]]["planning_reefer_temp_c"]))
+
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
     st.caption("Configure a shipment for any supported fruit")
-    fruit_name = st.selectbox("Choose fruit for this shipment", list(FRUITS.keys()), index=1)
+    fruit_name = st.selectbox("Choose fruit for this shipment", list(FRUITS.keys()), key="selected_fruit", on_change=sync_fruit_from_sidebar)
     fruit = FRUITS[fruit_name]
     quantity = st.number_input("Harvest quantity (kg)", min_value=100.0, value=10000.0, step=500.0)
-    selling_price = st.number_input("Expected export selling price (PKR/kg)", min_value=1.0, value=float(fruit["planning_export_price_pkr_kg"]), step=5.0)
-    purchase_price = st.number_input("Farm / procurement cost (PKR/kg)", min_value=0.0, value=float(fruit["planning_farm_price_pkr_kg"]), step=5.0)
+    selling_price = st.number_input("Expected export selling price (PKR/kg)", min_value=1.0, step=5.0, key="selling_price")
+    purchase_price = st.number_input("Farm / procurement cost (PKR/kg)", min_value=0.0, step=5.0, key="purchase_price")
     packing_cost = st.number_input("Packing, handling & logistics budget (PKR)", min_value=0.0, value=150000.0, step=10000.0)
     destination = st.selectbox("Destination market", ["UAE", "Saudi Arabia", "United Kingdom", "Afghanistan", "China", "Kazakhstan", "Other"])
     st.divider()
@@ -105,7 +129,7 @@ with st.sidebar:
     sea_days = st.number_input("Port to destination market (days)", min_value=0.0, value=4.5, step=0.5)
     with st.expander("Shipment condition assumptions"):
         ambient_temp = st.number_input("Road / port temperature (°C)", min_value=0.0, value=28.0, step=1.0)
-        cold_temp = st.number_input("Reefer air temperature (°C)", min_value=0.0, value=float(fruit["planning_reefer_temp_c"]), step=1.0)
+        cold_temp = st.number_input("Reefer air temperature (°C)", min_value=0.0, step=1.0, key="cold_temp")
         delay_mean = st.number_input("Average additional delay (days)", min_value=0.0, value=2.0, step=0.5)
         delay_std = st.number_input("Delay variability (days)", min_value=0.0, value=1.5, step=0.5)
         disruption_rate = st.slider("Expected disruption events per shipment", 0.0, 0.30, 0.04, 0.01)
@@ -211,7 +235,7 @@ with tab_dashboard:
 
 with tab_fruits:
     st.markdown("### Pakistan fruit export library")
-    st.caption("Ten major fruit crops selected from Pakistan’s production and export portfolio. Export rank varies by year and HS-code grouping; this is not a strict top-ten export-value ranking.")
+    st.caption("Twenty fruit profiles from Pakistan’s production and export portfolio. Export rank varies by year and HS-code grouping; this is not a strict top-twenty export-value ranking.")
     fruit_items = list(FRUITS.items())
     for start in range(0, len(fruit_items), 4):
         cols = st.columns(4)
@@ -221,7 +245,7 @@ with tab_fruits:
                 show_fruit_image(details)
                 st.markdown(f'<div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
     st.divider()
-    detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), index=list(FRUITS.keys()).index(fruit_name), key="fruit_detail_select")
+    detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), key="fruit_detail_select", on_change=sync_fruit_from_library)
     detail = FRUITS[detail_name]
     d1, d2 = st.columns([1, 1.5])
     with d1:
