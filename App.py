@@ -282,6 +282,33 @@ with tab_risk:
         }), hide_index=True, use_container_width=True)
         st.caption(f"Simulation runs: {analysis_runs:,}. Results are scenario estimates based on the selected fruit sensitivity assumptions and shipment inputs, not measured shipment outcomes.")
         
+with tab_risk:
+    st.markdown("### Shipment risk and operating strategy comparison")
+    st.caption("The Monte Carlo engine evaluates thousands of possible shipment outcomes for the selected fruit. Compare practical business strategies without needing to interpret the mathematics.")
+    if st.session_state.get("fruit_export_signature") != current_signature or "fruit_export_policy_table" not in st.session_state:
+        st.info("Run the export risk analysis first. Results will compare baseline operations with faster transport, improved cold chain, backup logistics and a combined strategy.")
+    else:
+        policy_table = st.session_state["fruit_export_policy_table"].copy()
+        best_row = policy_table.sort_values("Expected loss (PKR)").iloc[0]
+        r1, r2, r3 = st.columns(3)
+        r1.metric("Lowest expected loss strategy", str(best_row["Policy"]))
+        r2.metric("Expected loss", f"PKR {best_row['Expected loss (PKR)']:,.0f}")
+        r3.metric("Net savings vs baseline", f"PKR {best_row['Net savings vs baseline (PKR)']:,.0f}")
+        risk_chart = px.bar(policy_table, x="Policy", y="Expected loss (PKR)", color="Policy",
+                            title="Expected financial loss by export strategy",
+                            color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83","#8b7651"])
+        risk_chart.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=45,b=10))
+        st.plotly_chart(risk_chart, use_container_width=True)
+        st.markdown("#### Strategy performance")
+        st.dataframe(policy_table.style.format({
+            "Expected loss (PKR)":"PKR {:,.0f}", "VaR 95% (PKR)":"PKR {:,.0f}",
+            "CVaR 95% (PKR)":"PKR {:,.0f}", "Spoilage probability (%)":"{:.1f}%",
+            "Expected unsaleable (kg)":"{:,.0f}", "Expected downgrade (kg)":"{:,.0f}",
+            "Policy cost (PKR)":"PKR {:,.0f}", "Avoided spoilage vs baseline (kg)":"{:,.0f}",
+            "Net savings vs baseline (PKR)":"PKR {:,.0f}"
+        }), hide_index=True, use_container_width=True)
+        st.caption(f"Simulation runs: {analysis_runs:,}. Outputs are scenario estimates, not observed shipment outcomes.")
+
 st.write("")
 st.markdown("---")
 st.caption("Hero photograph: ‘Pakistan Orange Seller’, Steve Evans, CC BY 2.0, via Wikimedia Commons. Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
