@@ -1,12 +1,25 @@
 """Temperature/time quality hazard aggregated across route stages.
 
-The coefficients and variety multipliers are illustrative placeholders, not
-validated shelf-life kinetics. Stage-specific exposure is accumulated before
-sampling a single deterioration event per shipment.
+Fruit sensitivity coefficients are illustrative scenario multipliers, not validated
+shelf-life kinetics or measured spoilage rates for commercial export shipments.
 """
 import numpy as np
 
-VARIETY_SENSITIVITY = {"Sindhri": 1.0, "White Chaunsa": 1.08, "Anwar Ratol": 1.12}
+VARIETY_SENSITIVITY = {
+    "Sindhri": 1.0,
+    "White Chaunsa": 1.08,
+    "Anwar Ratol": 1.12,
+    "Mango": 1.05,
+    "Kinnow / Citrus": 0.72,
+    "Dates": 0.28,
+    "Banana": 1.18,
+    "Guava": 1.12,
+    "Apple": 0.48,
+    "Grapes": 1.10,
+    "Apricot": 1.22,
+    "Peach": 1.25,
+    "Pomegranate": 0.58,
+}
 
 
 def sample_deterioration(rng, transit_days, temperature_c, variety, policy_temperature_reduction_c=0.0):
@@ -33,7 +46,6 @@ def sample_deterioration(rng, transit_days, temperature_c, variety, policy_tempe
     cumulative_severity = stage_severity.sum(axis=1)
     event_probability = np.clip(1.0 - np.exp(-cumulative_severity), 0.0, 0.95)
     event = rng.random(durations.shape[0]) < event_probability
-    # Conditional shares remain illustrative, not calibrated spoilage rates.
     unsaleable_share = rng.beta(2.0, 8.0, durations.shape[0]) * event
     downgrade_share = np.clip(
         rng.beta(2.0, 5.0, durations.shape[0]) * event,
