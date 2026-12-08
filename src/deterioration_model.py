@@ -6,7 +6,6 @@ shelf-life kinetics or measured spoilage rates for commercial export shipments.
 import numpy as np
 
 VARIETY_SENSITIVITY = {
-    "Mango": 1.0,
     "Sindhri": 1.0,
     "White Chaunsa": 1.08,
     "Anwar Ratol": 1.12,
