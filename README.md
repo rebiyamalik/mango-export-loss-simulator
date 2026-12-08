@@ -9,7 +9,7 @@ An interactive Streamlit prototype exploring how disruptions in Pakistan's mango
 1. Install Python 3.10 or later.
 2. Clone this repository.
 3. Install dependencies: `pip install -r requirements.txt`
-4. Start the dashboard: `streamlit run app.py`
+4. Start the dashboard: `streamlit run App.py`
 
 ## Free automated data collection
 
@@ -106,5 +106,5 @@ Sources: [FBR Pakistan Customs Tariff FY 2025-26](https://download1.fbr.gov.pk/D
 ## Deploy on Streamlit Community Cloud
 
 1. Open https://share.streamlit.io/ and sign in with GitHub.
-2. Select this repository, branch `main`, and main file path `app.py`.
+2. Select this repository, branch `main`, and main file path `App.py`.
 3. Deploy.
