@@ -74,6 +74,8 @@ def apply_fruit_defaults(name):
     st.session_state["selling_price"] = float(record["planning_export_price_pkr_kg"])
     st.session_state["purchase_price"] = float(record["planning_farm_price_pkr_kg"])
     st.session_state["cold_temp"] = float(record["planning_reefer_temp_c"])
+    markets = record.get("export_destinations") or ["United Arab Emirates", "Afghanistan", "Kazakhstan", "United Kingdom", "China"]
+    st.session_state["destination"] = markets[0]
 
 def sync_fruit_from_sidebar():
     name = st.session_state.get("selected_fruit")
@@ -124,7 +126,14 @@ with st.sidebar:
     selling_price = st.number_input("Expected export selling price (PKR/kg)", min_value=1.0, step=5.0, key="selling_price")
     purchase_price = st.number_input("Farm / procurement cost (PKR/kg)", min_value=0.0, step=5.0, key="purchase_price")
     packing_cost = st.number_input("Packing, handling & logistics budget (PKR)", min_value=0.0, value=150000.0, step=10000.0)
-    destination = st.selectbox("Destination market", ["UAE", "Saudi Arabia", "United Kingdom", "Afghanistan", "China", "Kazakhstan", "Other"])
+    fruit_markets = fruit.get("export_destinations") or ["United Arab Emirates", "Afghanistan", "Kazakhstan", "United Kingdom", "China"]
+    if st.session_state.get("destination") not in fruit_markets:
+        st.session_state["destination"] = fruit_markets[0]
+    destination = st.selectbox("Destination market", fruit_markets, key="destination")
+    if fruit.get("export_destinations"):
+        st.caption("Destination choices are drawn from the selected fruit's recorded export markets.")
+    else:
+        st.caption("Fruit-specific destination records are unavailable for this item; showing Pakistan's leading overall fruit-export markets as planning choices.")
     st.divider()
     st.markdown("**Export route conditions**")
     inland_days = st.number_input("Farm to export port (days)", min_value=0.0, value=2.0, step=0.5)
@@ -195,13 +204,46 @@ with tab_dashboard:
         show_fruit_image(fruit, fruit.get("image_credit", "Illustrative fruit photograph"))
     st.write("")
     st.markdown("### Export journey")
+    st.caption(f"{fruit_name} shipment from Pakistan to {destination}. Route mode and transit duration are indicative planning assumptions, not a live carrier schedule.")
     stages = st.columns(5)
+    route_modes = {
+        "Afghanistan": ("Road / land border", 3.0),
+        "Kazakhstan": ("Road / multimodal", 8.0),
+        "Kyrgyzstan": ("Road / multimodal", 9.0),
+        "Uzbekistan": ("Road / multimodal", 8.0),
+        "United Arab Emirates": ("Sea / air freight", 5.0),
+        "Oman": ("Sea / air freight", 6.0),
+        "Saudi Arabia": ("Sea / air freight", 7.0),
+        "Qatar": ("Sea / air freight", 6.0),
+        "Bahrain": ("Sea / air freight", 6.0),
+        "United Kingdom": ("Sea / air freight", 18.0),
+        "Germany": ("Sea / air freight", 20.0),
+        "Netherlands": ("Sea / air freight", 20.0),
+        "China": ("Sea / air freight", 14.0),
+        "Malaysia": ("Sea / air freight", 12.0),
+        "Indonesia": ("Sea / air freight", 13.0),
+        "Bangladesh": ("Sea / air freight", 8.0),
+        "Australia": ("Sea / air freight", 25.0),
+        "Canada": ("Sea / air freight", 28.0),
+        "Japan": ("Sea / air freight", 22.0),
+        "Russia": ("Sea / air freight", 18.0),
+        "Philippines": ("Sea / air freight", 15.0),
+        "Turkey": ("Sea / air freight", 12.0),
+        "France": ("Sea / air freight", 19.0),
+        "Italy": ("Sea / air freight", 19.0),
+        "Sri Lanka": ("Sea / air freight", 7.0),
+        "Maldives": ("Sea / air freight", 8.0),
+        "Azerbaijan": ("Road / multimodal", 6.0),
+    }
+    route_mode, indicative_transit = route_modes.get(destination, ("Sea / air freight", 10.0))
+    buyer_market = f"{destination} · {route_mode}"
+    handling_note = fruit.get("handling", "Inspect, grade, pack and protect the fruit during transit.")
     for col, (emoji, title, note) in zip(stages, [
         ("🌳", "Harvest", fruit["harvest_window"]),
-        ("📦", "Grading & packing", "Sort, grade and pack"),
-        ("❄️", "Cold chain", "Protect fruit quality"),
-        ("🚢", "Export port dispatch", f"{inland_days + port_days:.1f} days planned"),
-        ("🌍", "Buyer market", destination),
+        ("📦", "Grading & packing", handling_note),
+        ("❄️", "Cold chain", f"Fruit-specific reefer set point: {cold_temp:g}°C"),
+        ("🚚", "Export route", f"{route_mode} · approx. {indicative_transit:g} days to market"),
+        ("🌍", "Buyer market", buyer_market),
     ]):
         with col:
             st.markdown(f'<div class="panel" style="text-align:center;padding:13px 8px"><div style="font-size:1.55rem">{emoji}</div><b>{title}</b><div style="font-size:.75rem;color:#687666">{note}</div></div>', unsafe_allow_html=True)
