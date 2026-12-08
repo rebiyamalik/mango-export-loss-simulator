@@ -1,7 +1,7 @@
 import sys
 import json
 from pathlib import Path
-from dataclasses import replace
+from dataclasses import replace, asdict
 
 import pandas as pd
 import plotly.express as px
@@ -17,6 +17,25 @@ if str(SRC) not in sys.path:
 
 from ui_shared import get_config
 from policy_comparison import compare_policies
+
+@st.cache_data(show_spinner=False, max_entries=24)
+def cached_policy_comparison(config_json):
+    config_values = json.loads(config_json)
+    config = replace(get_config(), **config_values)
+    return compare_policies(config)
+
+@st.cache_data(show_spinner=False, ttl=86400, max_entries=40)
+def fetch_photo_bytes(url):
+    import requests
+    from PIL import Image
+    from io import BytesIO
+    response = requests.get(url, timeout=12, headers={"User-Agent": "PakistanFruitExportSimulator/1.0"})
+    response.raise_for_status()
+    if not response.headers.get("content-type", "").lower().startswith("image/"):
+        raise ValueError("Photo source did not return an image.")
+    image = Image.open(BytesIO(response.content))
+    image.verify()
+    return response.content
 
 CATALOG_PATH = ROOT / "data" / "fruits_catalog.json"
 with CATALOG_PATH.open("r", encoding="utf-8") as handle:
@@ -91,26 +110,17 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Render a repository-local SVG so fruit artwork never depends on remote hosts."""
-    import base64
-    import html
-
+    """Render a verified real photograph; never silently substitute an illustration."""
     photo_url = str(record.get("photo_url") or "").strip()
-    image_height = 145 if compact else 275
-    frame_height = image_height + 12
-    alt = html.escape(str(record.get("name") or caption or "Fruit photograph"), quote=True)
     if not photo_url:
-        st.info("A real photograph has not yet been sourced for this fruit.")
+        st.info("A verified real photograph is not configured for this fruit yet.")
         return
-    safe_url = html.escape(photo_url, quote=True)
-    markup = (
-        '<img src="' + safe_url + '" alt="' + alt + '" loading="lazy" '
-        'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;'
-        'border-radius:12px;background:#fffaf0;" />'
-    )
-    components.html(markup, height=frame_height, scrolling=False)
-    if caption:
-        st.caption(caption)
+    try:
+        photo = fetch_photo_bytes(photo_url)
+        st.image(photo, use_container_width=True, caption=caption)
+    except Exception:
+        st.warning("This fruit photograph could not be loaded from its source. No illustration is being substituted.")
+
 
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
