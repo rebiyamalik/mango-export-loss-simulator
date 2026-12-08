@@ -180,7 +180,7 @@ def simulate_policy(config, policy_name="Baseline"):
         "losses": losses, "unsaleable_kg": unsaleable_qty, "downgraded_kg": downgraded_qty,
         "spoilage_probability": spoilage_probability, "saleable_kg": saleable_qty,
         "transit_days": transit, "transport_delay_days": stage_delays.sum(axis=1),
-        "disruption_event_count": disruption_events, "market_price": price,
+        "disruption_event_count": disruption_events, "disruption_cost_pkr": jump_cost, "market_price": price,
         "stage_names": STAGE_NAMES, "stage_days": stage_days,
         "stage_delay_days": stage_delays, "stage_temperature_c": stage_temperatures,
         "metrics": calculate_risk_metrics(losses), "policy_cost_pkr": p["policy_cost_pkr"],
