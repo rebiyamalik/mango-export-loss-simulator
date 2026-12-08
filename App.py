@@ -89,44 +89,31 @@ def sync_fruit_from_library():
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None, compact=False):
-    """Render a compact remote image with two URL attempts and a local visual fallback."""
+    """Render fruit photos in a simple browser image element with a distinct fallback."""
     import html
 
-    primary = html.escape(str(record.get("image") or ""), quote=True)
-    fallback = html.escape(str(record.get("image_fallback") or ""), quote=True)
+    primary_url = str(record.get("image") or "").strip()
+    fallback_url = str(record.get("image_fallback") or "").strip()
     image_height = 150 if compact else 285
-    frame_height = 166 if compact else 301
-    if primary:
-        # If the primary and secondary URLs both fail, replace the broken image
-        # with an attractive self-contained placeholder (no third-party request).
-        fallback_logic = (
-            "if(this.dataset.fallback && this.src!==this.dataset.fallback){"
-            "this.src=this.dataset.fallback;"
-            "}else{this.onerror=null;"
-            "this.outerHTML='<div style=\\\"height:" + str(image_height) +
-            "px;width:100%;border-radius:12px;background:linear-gradient(135deg,#174a35,#6d9a65);"
-            "display:flex;align-items:center;justify-content:center;color:#fffaf0;"
-            "font:700 20px Georgia,serif;text-align:center;padding:12px;box-sizing:border-box;\\\">"
-            + html.escape(str(record.get("name") or "Fresh fruit")) +
-            "</div>';}"
-        )
+    frame_height = image_height + 8
+
+    if primary_url:
+        primary = html.escape(primary_url, quote=True)
+        fallback = html.escape(fallback_url, quote=True)
+        onerror = ""
+        if fallback_url and fallback_url != primary_url:
+            onerror = "this.onerror=null;this.src='" + fallback + "';"
         markup = (
-            '<img src="' + primary + '"'
-            + (' data-fallback="' + fallback + '"' if fallback else '')
-            + ' alt="Fruit photograph" loading="lazy" '
-            + 'style="display:block;width:100%;height:' + str(image_height)
-            + 'px;object-fit:cover;border-radius:12px;" '
-            + 'onerror="' + html.escape(fallback_logic, quote=True) + '" />'
+            '<img src="' + primary + '" alt="' + html.escape(str(record.get("name") or "Fruit photograph"), quote=True) + '" '
+            'style="display:block;width:100%;height:' + str(image_height) + 'px;object-fit:cover;border-radius:12px;" '
+            'loading="eager" referrerpolicy="no-referrer" '
+            + ('onerror="' + onerror + '"' if onerror else "")
+            + ' />'
         )
         components.html(markup, height=frame_height, scrolling=False)
     else:
-        st.markdown(
-            '<div style="height:' + str(image_height)
-            + 'px;border-radius:12px;background:linear-gradient(135deg,#174a35,#6d9a65);'
-            'display:flex;align-items:center;justify-content:center;color:#fffaf0;'
-            'font:700 20px Georgia,serif;">Fruit photo unavailable</div>',
-            unsafe_allow_html=True,
-        )
+        st.info("A photograph is not available for this fruit yet.")
+
     if caption:
         st.caption(caption)
 
