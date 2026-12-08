@@ -273,17 +273,33 @@ with tab_dashboard:
         downgraded = float(baseline["downgraded_kg"].mean())
         damaged = float(baseline["unsaleable_kg"].mean())
         loss = float(baseline["metrics"]["expected_loss_pkr"])
-        a, b, c = st.columns(3)
+        packing_budget = float(packing_cost)
+        packing_per_kg = packing_budget / quantity if quantity else 0.0
+        quality_loss = float((baseline["losses"] - packing_budget - baseline["disruption_cost_pkr"]).clip(lower=0).mean())
+        all_in_risk_cost = float(baseline["losses"].mean())
+        a, b, c, d = st.columns(4)
         a.metric("Expected premium-grade arrival", f"{good:,.0f} kg")
         b.metric("Expected downgraded quantity", f"{downgraded:,.0f} kg")
         c.metric("Expected damaged quantity", f"{damaged:,.0f} kg")
-        chart_data = pd.DataFrame({"Arrival quality":["Premium / saleable","Downgraded","Damaged / unsaleable"],"Quantity (kg)":[good,downgraded,damaged]})
-        chart = px.pie(chart_data, names="Arrival quality", values="Quantity (kg)", hole=.58,
+        d.metric("Packing & logistics budget", f"PKR {packing_budget:,.0f}", f"PKR {packing_per_kg:,.2f} per kg")
+        quality_chart_data = pd.DataFrame({"Arrival quality":["Premium / saleable","Downgraded","Damaged / unsaleable"],"Quantity (kg)":[good,downgraded,damaged]})
+        quality_chart = px.pie(quality_chart_data, names="Arrival quality", values="Quantity (kg)", hole=.58,
                        color="Arrival quality",
                        color_discrete_map={"Premium / saleable":"#2f704d","Downgraded":"#e5b83e","Damaged / unsaleable":"#d86b4b"})
-        chart.update_layout(margin=dict(t=12,b=8,l=0,r=0), legend_title_text="", paper_bgcolor="rgba(0,0,0,0)")
-        st.plotly_chart(chart, use_container_width=True)
-        st.warning(f"Estimated shipment risk impact: PKR {loss:,.0f}. This is a modelled scenario outcome, not an actual recorded loss.")
+        quality_chart.update_layout(margin=dict(t=12,b=8,l=0,r=0), legend_title_text="", paper_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(quality_chart, use_container_width=True)
+        st.markdown("#### Financial impact of this shipment")
+        cost_frame = pd.DataFrame({
+            "Cost component":["Fruit quality loss","Packing & logistics","Disruption events"],
+            "Expected cost (PKR)":[quality_loss, packing_budget, float(baseline["disruption_cost_pkr"].mean())],
+        })
+        cost_chart = px.bar(cost_frame, x="Cost component", y="Expected cost (PKR)", color="Cost component",
+                            color_discrete_sequence=["#d86b4b","#2f704d","#e5b83e"])
+        cost_chart.update_layout(showlegend=False, margin=dict(t=15,b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(cost_chart, use_container_width=True)
+        st.metric("All-in expected risk impact", f"PKR {all_in_risk_cost:,.0f}",
+                  help="Includes quality deterioration, packing/logistics budget, and stochastic disruption costs.")
+        st.caption("Packaging and logistics are treated as a financial operating cost. Changing this budget changes the financial impact and profit, but does not directly change physical spoilage unless you also change protective packaging performance or handling assumptions.")
     else:
         st.info("Run the analysis to see expected arrival quality, risk impact and financial results. The model runs behind the scenes; this dashboard focuses on business outcomes.")
 
