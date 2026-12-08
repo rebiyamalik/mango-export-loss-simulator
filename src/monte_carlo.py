@@ -181,5 +181,7 @@ def simulate_policy(config, policy_name="Baseline"):
         "disruption_event_count": disruption_events, "disruption_cost_pkr": jump_cost, "market_price": price,
         "stage_names": STAGE_NAMES, "stage_days": stage_days,
         "stage_delay_days": stage_delays, "stage_temperature_c": stage_temperatures,
-        "metrics": calculate_risk_metrics(losses), "policy_cost_pkr": p["policy_cost_pkr"],
+        "metrics": calculate_risk_metrics(losses),
+        "packing_logistics_cost_pkr": float(config.additional_cost_pkr),
+        "policy_cost_pkr": p["policy_cost_pkr"],
     }
