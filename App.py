@@ -33,7 +33,7 @@ GREEN = "#2f704d"
 GOLD = "#e5b83e"
 PAPER = "#fffaf0"
 MUTED = "#687666"
-SELLER_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"
+SELLER_IMAGE = "https://commons.wikimedia.org/wiki/Special:FilePath/Pakistan_Orange_Seller.jpg"
 
 st.markdown("""
 <style>
@@ -187,10 +187,12 @@ with tab_dashboard:
 with tab_fruits:
     st.markdown("### Pakistan fruit export library")
     st.caption("Ten major fruit crops selected from Pakistan’s production and export portfolio. Export rank varies by year and HS-code grouping; this is not a strict top-ten export-value ranking.")
-    cols = st.columns(5)
-    for col, (name, details) in zip(cols * 2, FRUITS.items()):
-        with col:
-            st.markdown(f'<div class="fruit-card"><img src="{details["image"]}" alt="{name}"><div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
+    fruit_items = list(FRUITS.items())
+    for start in range(0, len(fruit_items), 5):
+        cols = st.columns(5)
+        for col, (name, details) in zip(cols, fruit_items[start:start + 5]):
+            with col:
+                st.markdown(f'<div class="fruit-card"><img src="{details["image"]}" alt="{name}"><div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
     st.divider()
     detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), index=list(FRUITS.keys()).index(fruit_name), key="fruit_detail_select")
     detail = FRUITS[detail_name]
@@ -252,5 +254,5 @@ with tab_finance:
 
 st.write("")
 st.markdown("---")
-st.caption("Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
+st.caption("Hero photograph: ‘Pakistan Orange Seller’, Steve Evans, CC BY 2.0, via Wikimedia Commons. Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
 st.markdown("**Sources:** [Pakistan Economic Survey 2024–25](https://finance.gov.pk/survey/chapter_25/2_Agriculture.pdf) · [TDAP Fruit Export Brochure](https://agro.tdap.gov.pk/wp-content/uploads/2025/11/Brochure-fruit.pdf) · [Ministry of National Food Security fruit statistics](https://mnfsr.gov.pk/SiteImage/Misc/files/Fruit%20Vegetable%20and%20Condiments%20Statistics%2023-24.pdf)")
