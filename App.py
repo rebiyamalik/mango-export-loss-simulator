@@ -18,7 +18,7 @@ if str(SRC) not in sys.path:
 
 from ui_shared import get_config
 from policy_comparison import compare_policies
-from fruit_photos import ensure_photos, download_hero, find_photo, load_credits, credit_text
+from fruit_photos import find_photo, load_credits, credit_text
 
 @st.cache_data(show_spinner=False, max_entries=24)
 def cached_policy_comparison(config_json):
@@ -37,18 +37,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-@st.cache_resource(show_spinner="Preparing fruit photographs (first start only)...", ttl=600)
-def prepare_photos():
-    """Download any missing fruit photos as PNG; retried every 10 minutes while some are missing."""
-    try:
-        ensure_photos(FRUITS, ROOT, log=lambda *_: None)
-        download_hero(ROOT, log=lambda *_: None)
-    except Exception:
-        pass
-    return True
-
-prepare_photos()
-
+# Photos are loaded only from assets/fruits. No network downloads are run at app startup.
 LEAF = "#174a35"
 GREEN = "#2f704d"
 GOLD = "#e5b83e"
