@@ -19,6 +19,16 @@ VARIETY_SENSITIVITY = {
     "Apricot": 1.22,
     "Peach": 1.25,
     "Pomegranate": 0.58,
+    "Lychee": 1.20,
+    "Plum": 1.08,
+    "Cherry": 1.15,
+    "Muskmelon": 0.85,
+    "Watermelon": 0.72,
+    "Fig": 0.82,
+    "Strawberry": 1.30,
+    "Persimmon": 0.78,
+    "Loquat": 1.12,
+    "Ber (Indian Jujube)": 0.75,
 }
 
 
