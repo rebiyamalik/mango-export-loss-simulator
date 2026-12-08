@@ -13,7 +13,8 @@
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 120,
     "planning_reefer_temp_c": 10,
-    "planning_salvage_pkr_kg": 20
+    "planning_salvage_pkr_kg": 20,
+    "image_fallback": "https://loremflickr.com/900/650/Mango,fruit"
   },
   "Kinnow / Citrus": {
     "short_description": "Pakistan’s major citrus export group, especially the seed-rich Kinnow mandarin from Punjab.",
@@ -29,7 +30,8 @@
     "planning_export_price_pkr_kg": 180,
     "planning_farm_price_pkr_kg": 65,
     "planning_reefer_temp_c": 5,
-    "planning_salvage_pkr_kg": 10
+    "planning_salvage_pkr_kg": 10,
+    "image_fallback": "https://loremflickr.com/900/650/Kinnow,Citrus,fruit"
   },
   "Dates": {
     "short_description": "A major dry-fruit export crop, with Aseel and other commercial varieties from Sindh and Balochistan.",
@@ -45,7 +47,8 @@
     "planning_export_price_pkr_kg": 450,
     "planning_farm_price_pkr_kg": 180,
     "planning_reefer_temp_c": 8,
-    "planning_salvage_pkr_kg": 40
+    "planning_salvage_pkr_kg": 40,
+    "image_fallback": "https://loremflickr.com/900/650/Dates,fruit"
   },
   "Banana": {
     "short_description": "A high-volume tropical fruit crop grown mainly in Sindh, with a short post-harvest window.",
@@ -61,7 +64,8 @@
     "planning_export_price_pkr_kg": 160,
     "planning_farm_price_pkr_kg": 55,
     "planning_reefer_temp_c": 13,
-    "planning_salvage_pkr_kg": 8
+    "planning_salvage_pkr_kg": 8,
+    "image_fallback": "https://loremflickr.com/900/650/Banana,fruit"
   },
   "Guava": {
     "short_description": "A fragrant fruit with strong domestic production and export opportunities in fresh and processed forms.",
@@ -77,7 +81,8 @@
     "planning_export_price_pkr_kg": 200,
     "planning_farm_price_pkr_kg": 70,
     "planning_reefer_temp_c": 8,
-    "planning_salvage_pkr_kg": 12
+    "planning_salvage_pkr_kg": 12,
+    "image_fallback": "https://loremflickr.com/900/650/Guava,fruit"
   },
   "Apple": {
     "short_description": "A highland fruit crop from Balochistan, Khyber Pakhtunkhwa and northern valleys.",
@@ -93,7 +98,8 @@
     "planning_export_price_pkr_kg": 250,
     "planning_farm_price_pkr_kg": 90,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_fallback": "https://loremflickr.com/900/650/Apple,fruit"
   },
   "Grapes": {
     "short_description": "A premium table-fruit crop from Balochistan and northern Pakistan, requiring careful post-harvest handling.",
@@ -109,7 +115,8 @@
     "planning_export_price_pkr_kg": 350,
     "planning_farm_price_pkr_kg": 150,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 20
+    "planning_salvage_pkr_kg": 20,
+    "image_fallback": "https://loremflickr.com/900/650/Grapes,fruit"
   },
   "Apricot": {
     "short_description": "A seasonal stone fruit from northern valleys, marketed fresh and in dried form.",
@@ -125,7 +132,8 @@
     "planning_export_price_pkr_kg": 280,
     "planning_farm_price_pkr_kg": 110,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_fallback": "https://loremflickr.com/900/650/Apricot,fruit"
   },
   "Peach": {
     "short_description": "A delicate summer stone fruit grown in Swat and other northern and upland areas.",
@@ -141,7 +149,8 @@
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 120,
     "planning_reefer_temp_c": 1,
-    "planning_salvage_pkr_kg": 15
+    "planning_salvage_pkr_kg": 15,
+    "image_fallback": "https://loremflickr.com/900/650/Peach,fruit"
   },
   "Pomegranate": {
     "short_description": "A premium arid-region fruit with attractive arils and good potential for fresh and processed markets.",
@@ -157,7 +166,8 @@
     "planning_export_price_pkr_kg": 320,
     "planning_farm_price_pkr_kg": 125,
     "planning_reefer_temp_c": 5,
-    "planning_salvage_pkr_kg": 20
+    "planning_salvage_pkr_kg": 20,
+    "image_fallback": "https://loremflickr.com/900/650/Pomegranate,fruit"
   },
   "Lychee": {
     "short_description": "A premium, delicate summer fruit from Punjab and northern growing belts.",
