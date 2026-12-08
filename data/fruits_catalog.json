@@ -9,7 +9,7 @@
     "export_window": "December–February is a common peak window",
     "handling": "Avoid rind punctures and stem-end damage; use clean, ventilated cartons and manage humidity and temperature to limit decay and water loss.",
     "image": "assets/fruits/kinnow.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 180,
     "planning_farm_price_pkr_kg": 65,
     "planning_reefer_temp_c": 5,
@@ -41,7 +41,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Harvest_Kinnow.jpg"
   },
   "Mango": {
     "short_description": "Pakistan’s signature tropical export fruit, valued for sweetness, aroma and rich varieties.",
@@ -94,7 +95,7 @@
     "export_window": "Mainly autumn and winter, depending on region and cultivar",
     "handling": "Pick at mature-green to colour-break stage for distant markets; avoid compression, pre-cool promptly and use protective packaging.",
     "image": "assets/fruits/guava.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 200,
     "planning_farm_price_pkr_kg": 70,
     "planning_reefer_temp_c": 8,
@@ -125,7 +126,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://www.finefoodspecialist.co.uk/cdn/shop/files/guava_case.jpg?v=1774890508&width=480"
   },
   "Apple": {
     "short_description": "A highland fruit crop from Balochistan, Khyber Pakhtunkhwa and northern valleys.",
@@ -137,7 +139,7 @@
     "export_window": "Late summer through autumn, with stored fruit extending availability",
     "handling": "Harvest at cultivar-specific maturity, avoid impact bruising, sort by size and defects, and maintain high humidity with suitable refrigeration.",
     "image": "assets/fruits/apple.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 250,
     "planning_farm_price_pkr_kg": 90,
     "planning_reefer_temp_c": 1,
@@ -162,7 +164,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Red_apple_with_leaf.jpg"
   },
   "Banana": {
     "short_description": "A high-volume tropical fruit crop grown mainly in Sindh, with a short post-harvest window.",
@@ -174,7 +177,7 @@
     "export_window": "Year-round subject to supply, maturity and destination demand",
     "handling": "Harvest mature-green, de-hand carefully, wash and pack without pressure damage; avoid chilling temperatures and control ethylene exposure.",
     "image": "assets/fruits/banana.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 160,
     "planning_farm_price_pkr_kg": 55,
     "planning_reefer_temp_c": 13,
@@ -205,7 +208,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Banana_fruit.jpeg"
   },
   "Apricot": {
     "short_description": "A seasonal stone fruit from northern valleys, marketed fresh and in dried form.",
@@ -217,7 +221,7 @@
     "export_window": "Fresh fruit in summer; dried product can be marketed year-round",
     "handling": "For fresh exports harvest firm-mature, shade immediately, avoid stacking pressure and cool quickly; dry product needs moisture-proof packaging.",
     "image": "assets/fruits/apricot.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 280,
     "planning_farm_price_pkr_kg": 110,
     "planning_reefer_temp_c": 1,
@@ -242,7 +246,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://www.popanacku.cz/user/categories/orig/merunka.jpg"
   },
   "Grapes": {
     "short_description": "A premium table-fruit crop from Balochistan and northern Pakistan, requiring careful post-harvest handling.",
@@ -292,7 +297,7 @@
     "handling": "Harvest at market maturity, sort by size and colour, avoid skin abrasions and use ventilated protective packaging with cool storage.",
     "image": "assets/fruits/ber.svg",
     "image_fallback": "",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 180,
     "planning_farm_price_pkr_kg": 65,
     "planning_reefer_temp_c": 5,
@@ -316,7 +321,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://images.slurrp.com/prodarticles/9umixdde4i9.webp"
   },
   "Cherry": {
     "short_description": "A high-value, short-season fruit from cool northern valleys.",
@@ -365,7 +371,7 @@
     "export_window": "Year-round for properly dried/packed dates; fresh dates are seasonal",
     "handling": "Separate fresh, semi-dry and dried grades; control moisture, insects and mould, and use food-grade moisture-barrier packaging.",
     "image": "assets/fruits/dates.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 450,
     "planning_farm_price_pkr_kg": 180,
     "planning_reefer_temp_c": 8,
@@ -396,7 +402,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://images.squarespace-cdn.com/content/v1/5f34c8d70811d031fe815394/1598900230364-CNEQYY3EI4224UMNW281/IMG_9358.JPG"
   },
   "Fig": {
     "short_description": "A niche fresh and dried fruit from arid and upland production pockets.",
@@ -409,7 +416,7 @@
     "handling": "Pick gently at commercial maturity, use shallow trays and rapid cooling for fresh fruit; dry hygienically and protect dried product from moisture and insects.",
     "image": "assets/fruits/fig.svg",
     "image_fallback": "",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 550,
     "planning_farm_price_pkr_kg": 220,
     "planning_reefer_temp_c": 1,
@@ -433,7 +440,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://ilkadimlarim.com/_docs/content/files/11-hafta-incir.jpg"
   },
   "Loquat": {
     "short_description": "An early-season subtropical fruit with a short fresh-market window.",
@@ -446,7 +454,7 @@
     "handling": "Harvest at full colour but firm, use shallow packs, avoid compression and cool promptly; remove damaged fruit to limit decay.",
     "image": "assets/fruits/loquat.svg",
     "image_fallback": "",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 320,
     "planning_farm_price_pkr_kg": 140,
     "planning_reefer_temp_c": 3,
@@ -470,7 +478,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://media.licdn.com/dms/image/v2/D4D12AQGQCCCF5aDNIQ/article-inline_image-shrink_1500_2232/B4DZkuPC_mH0AY-/0/1757417321961?e=2147483647&t=gz694LtztZTYF3D3Fh7qV2XeCLt1MLM48RK7dBKZUaM&v=beta"
   },
   "Lychee": {
     "short_description": "A premium, delicate summer fruit from Punjab and northern growing belts.",
@@ -556,7 +565,7 @@
     "export_window": "Summer, with timing varying by altitude",
     "handling": "Harvest firm-mature fruit, use shallow protective trays, minimise handling and maintain a continuous cold chain.",
     "image": "assets/fruits/peach.svg",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 300,
     "planning_farm_price_pkr_kg": 120,
     "planning_reefer_temp_c": 1,
@@ -581,7 +590,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://media.gronsakshallen.se/w_1440%2Cq_auto%2Cf_auto/prod/gronsakshallen/produkt/1012711.jpg"
   },
   "Persimmon": {
     "short_description": "A late-season fruit with emerging niche export and processing potential.",
@@ -705,7 +715,7 @@
     "handling": "Pick dry berries into final packs, avoid overfilling, pre-cool immediately and maintain a continuous cold chain with high hygiene.",
     "image": "assets/fruits/strawberry.svg",
     "image_fallback": "",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 700,
     "planning_farm_price_pkr_kg": 350,
     "planning_reefer_temp_c": 0,
@@ -729,7 +739,8 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://nomnomz.co.uk/cdn/shop/products/strawberry-ef44d3af-4f92-4569-897f-2ed309747694-1-scaled.jpg?v=1684249590&width=530"
   },
   "Watermelon": {
     "short_description": "A large-volume summer fruit grown across irrigated plains and marketed regionally.",
@@ -742,7 +753,7 @@
     "handling": "Harvest mature fruit, avoid drops and rolling impacts, grade for rind defects and maintain moderate cool storage without chilling injury.",
     "image": "assets/fruits/watermelon.svg",
     "image_fallback": "",
-    "image_credit": "Local illustrative fruit artwork",
+    "image_credit": "Real fruit photograph; original source URL recorded in data/fruits_catalog.json.",
     "planning_export_price_pkr_kg": 100,
     "planning_farm_price_pkr_kg": 30,
     "planning_reefer_temp_c": 10,
@@ -766,6 +777,7 @@
     "fruit_export_quantity_000_tonnes_2025_26_provisional": 485,
     "fruit_export_value_pkr_million_2025_26_provisional": 73270,
     "fruit_export_aggregate_period": "Provisional Jul-Mar FY2025-26",
-    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics"
+    "fruit_export_aggregate_source": "Pakistan Economic Survey 2025-26, Table 2.6, citing Pakistan Bureau of Statistics",
+    "photo_url": "https://storage.googleapis.com/ifarmer-vn/f77d5b6dad074bb9ae0543bc44e6a499/trai-dua-hau-loai-dac-biet-trong-luong-500-g.jpg"
   }
 }
