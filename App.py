@@ -63,6 +63,31 @@ div[data-testid="stAlert"] { border-radius:13px; }
 """, unsafe_allow_html=True)
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
+@st.cache_data(ttl=86400, show_spinner=False)
+def load_fruit_image(primary_url, fallback_url=None):
+    import base64, requests
+    from io import BytesIO
+    from PIL import Image
+    for url in (primary_url, fallback_url):
+        if not url: continue
+        try:
+            response = requests.get(url, timeout=12, headers={"User-Agent": "FruitExportRiskSimulator/1.0"})
+            response.raise_for_status()
+            image = Image.open(BytesIO(response.content)).convert("RGB")
+            image.thumbnail((1400, 1000))
+            output = BytesIO()
+            image.save(output, format="JPEG", quality=86, optimize=True)
+            return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+        except Exception:
+            continue
+    return None
+
+def show_fruit_image(record, caption=None):
+    image_data = load_fruit_image(record.get("image"), record.get("image_fallback"))
+    if image_data: st.image(image_data, use_container_width=True)
+    else: st.warning("Photo could not be loaded right now. Fruit details and simulation remain available.")
+    if caption: st.caption(caption)
+
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
     st.caption("Configure a shipment for any supported fruit")
@@ -140,8 +165,7 @@ with tab_dashboard:
         </div>
         """, unsafe_allow_html=True)
     with right:
-        st.image(fruit["image"], use_container_width=True)
-        st.caption(fruit.get("image_credit", "Illustrative fruit photograph"))
+        show_fruit_image(fruit, fruit.get("image_credit", "Illustrative fruit photograph"))
     st.write("")
     st.markdown("### Export journey")
     stages = st.columns(5)
@@ -189,18 +213,19 @@ with tab_fruits:
     st.markdown("### Pakistan fruit export library")
     st.caption("Ten major fruit crops selected from Pakistan’s production and export portfolio. Export rank varies by year and HS-code grouping; this is not a strict top-ten export-value ranking.")
     fruit_items = list(FRUITS.items())
-    for start in range(0, len(fruit_items), 5):
-        cols = st.columns(5)
-        for col, (name, details) in zip(cols, fruit_items[start:start + 5]):
+    for start in range(0, len(fruit_items), 4):
+        cols = st.columns(4)
+        for col, (name, details) in zip(cols, fruit_items[start:start + 4]):
             with col:
-                st.markdown(f'<div class="fruit-card"><img src="{details["image"]}" alt="{name}"><div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
+                st.markdown('<div class="fruit-card">', unsafe_allow_html=True)
+                show_fruit_image(details)
+                st.markdown(f'<div class="fruit-name">{name}</div><div class="fruit-copy">{details["short_description"]}</div><div class="pill">Harvest · {details["harvest_window"]}</div><p style="font-size:.76rem;color:#687666;margin:.5rem 0 0">Shelf life: {details["shelf_life"]}</p></div>', unsafe_allow_html=True)
     st.divider()
     detail_name = st.selectbox("Explore fruit details", list(FRUITS.keys()), index=list(FRUITS.keys()).index(fruit_name), key="fruit_detail_select")
     detail = FRUITS[detail_name]
     d1, d2 = st.columns([1, 1.5])
     with d1:
-        st.image(detail["image"], use_container_width=True)
-        st.caption(detail.get("image_credit", "Illustrative fruit photograph"))
+        show_fruit_image(detail, detail.get("image_credit", "Illustrative fruit photograph"))
     with d2:
         st.markdown(f"## {detail_name}")
         st.write(detail["description"])
