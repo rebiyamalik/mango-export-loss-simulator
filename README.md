@@ -1,6 +1,6 @@
 # Export Risk Simulator & Financial Analysis
 
-A multi-fruit Streamlit platform for Pakistani fruit exporters. The dashboard supports ten fruit categories, fruit-specific handling information, shipment-risk scenarios and financial analysis.
+A multi-fruit Streamlit platform for Pakistani fruit exporters. The dashboard supports twenty fruit categories, fruit-specific handling information, shipment-risk scenarios and financial analysis.
 
 ## Run locally
 ```bash
@@ -10,14 +10,14 @@ streamlit run App.py
 
 ## Dashboard
 - **Export Dashboard:** choose any supported fruit, set shipment quantity, purchase/selling prices, route duration, temperature and disruption assumptions.
-- **Fruit Library:** photographs, characteristics, producing regions, harvest windows, indicative shelf life, export windows and handling guidance for ten fruits.
+- **Fruit Library:** photographs, characteristics, producing regions, harvest windows, indicative shelf life, export windows and handling guidance for twenty fruits.
 - **Financial Analysis:** estimated sales revenue, procurement and logistics costs, disruption costs, profit/loss and margin.
 - **Risk Simulation:** Monte Carlo comparison of baseline operations, faster transport, improved cold chain, backup logistics and a combined strategy.
 
 ## Fruit coverage
-Mango, Kinnow/Citrus, Dates, Banana, Guava, Apple, Grapes, Apricot, Peach and Pomegranate.
+Mango, Kinnow/Citrus, Dates, Banana, Guava, Apple, Grapes, Apricot, Peach, Pomegranate, Lychee, Plum, Cherry, Muskmelon, Watermelon, Fig, Strawberry, Persimmon, Loquat and Ber (Indian Jujube).
 
-This is a practical selection of ten Pakistani fruits with export relevance, not a certified annual export-value ranking. Rankings vary with fiscal year and HS-code grouping.
+This is a practical selection of twenty Pakistani-grown fruits with export relevance, not a certified annual export-value ranking. Several are niche or seasonal crops rather than leading export commodities; inclusion does not imply they rank among Pakistan's top twenty by export value. Rankings vary with fiscal year and HS-code grouping.
 
 ## Important assumptions
 - Planning prices are editable example assumptions, not live market quotations or official price series.
