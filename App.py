@@ -59,7 +59,10 @@ h1,h2,h3,h4,p,li,label { color:var(--leaf); }
 .section-kicker { color:#8a7a4b; text-transform:uppercase; letter-spacing:.12em; font-size:.68rem; font-weight:800; }
 div[data-testid="stAlert"] { border-radius:13px; }
 .stButton>button { border-radius:11px; font-weight:750; }
-.stButton>button[kind="primary"] { background:linear-gradient(110deg,#174a35,#367451); border:0; }
+.stButton>button[kind="primary"] { background:linear-gradient(110deg,#174a35,#367451) !important; color:#fffaf0 !important; border:1px solid #174a35 !important; opacity:1 !important; box-shadow:0 5px 14px rgba(23,74,53,.22); }
+.stButton>button[kind="primary"] p, .stButton>button[kind="primary"] span { color:#fffaf0 !important; font-weight:800 !important; }
+.stButton>button[kind="primary"]:hover { background:linear-gradient(110deg,#236344,#43865d) !important; color:#ffffff !important; border-color:#236344 !important; }
+.stButton>button[kind="primary"]:focus { outline:3px solid rgba(229,184,62,.75) !important; outline-offset:2px; }
 [data-testid="stTabs"] button { font-weight:750; }
 @media(max-width:700px){ .hero{padding:24px 20px;min-height:220px;} }
 </style>
