@@ -34,7 +34,16 @@ h1,h2,h3,h4,p,li { color:var(--leaf); }
 .panel { background:#fffaf0; border:1px solid #e9dfca; border-radius:20px; padding:18px 20px; height:100%; }
 .mini-label { color:#8b927f; text-transform:uppercase; letter-spacing:.09em; font-size:.68rem; font-weight:700; }
 .variety-card { background:#fffaf0; border:1px solid #e9dfca; border-radius:18px; padding:12px; height:100%; }
-.variety-card img { width:100%; height:145px; object-fit:cover; border-radius:12px; }
+.mango-art { width:100%; height:145px; display:block; border-radius:12px; background:linear-gradient(135deg,#edf2df,#f8e8bd); }
+.variety-card { overflow:hidden; }
+.export-route { background:linear-gradient(115deg,#f8f0df,#eef2e4); border:1px solid #e7dbc1; border-radius:22px; padding:20px; }
+.route-track { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.route-stop { flex:1 1 125px; text-align:center; padding:13px 8px; background:#fffaf0; border:1px solid #e8dfca; border-radius:15px; }
+.route-stop .route-icon { font-size:1.7rem; }
+.route-stop strong { display:block; color:#174a35; font-size:.88rem; margin-top:5px; }
+.route-stop small { color:#899080; font-size:.72rem; }
+.route-arrow { color:#b38b32; font-size:1.25rem; font-weight:800; }
+.shipment-banner { margin-top:14px; padding:12px 15px; background:#174a35; color:#fffaf0; border-radius:13px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:.85rem; }
 .variety-name { font-weight:800; color:#174a35; margin:.55rem 0 .15rem; }
 .variety-desc { color:#687666; font-size:.84rem; min-height:3rem; }
 .step-card { background:#fffaf0; border:1px solid #e9dfca; border-radius:16px; padding:14px 10px; text-align:center; min-height:112px; }
@@ -46,6 +55,26 @@ div[data-testid="stAlert"] { border-radius:14px; }
 </style>
 """, unsafe_allow_html=True)
 
+def mango_illustration(name):
+    """Self-contained SVG artwork: no external image host or redirect is required."""
+    palettes = {
+        "Sindhri": ("#f5c542", "#e99a25", "M 160 25 C 218 19 254 67 228 119 C 207 158 147 160 105 125 C 68 94 91 39 160 25 Z"),
+        "White Chaunsa": ("#f4d45a", "#efad35", "M 160 22 C 207 18 242 58 231 103 C 220 148 170 157 124 137 C 81 119 78 70 110 39 C 123 27 141 22 160 22 Z"),
+        "Anwar Ratol": ("#efc33d", "#e88d22", "M 160 28 C 204 21 230 58 220 101 C 210 143 177 151 145 140 C 104 127 91 91 106 57 C 117 33 137 27 160 28 Z"),
+    }
+    light, dark, shape = palettes.get(name, palettes["Sindhri"])
+    return f\'''<svg class="mango-art" viewBox="0 0 320 170" role="img" aria-label="{name} mango illustration" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="fruit-{name.replace(' ', '-')}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{light}"/><stop offset="1" stop-color="{dark}"/></linearGradient></defs>
+      <circle cx="48" cy="36" r="22" fill="#ffffff" opacity=".28"/><circle cx="276" cy="128" r="35" fill="#ffffff" opacity=".2"/>
+      <path d="M160 29 Q163 13 179 8" fill="none" stroke="#79502c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M166 19 Q195 -3 221 12 Q198 34 166 19Z" fill="#39744a"/>
+      <path d="{shape}" fill="url(#fruit-{name.replace(' ', '-')})" stroke="#d18a25" stroke-width="2"/>
+      <path d="M123 53 Q105 82 124 111" fill="none" stroke="#fff7cf" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+      <path d="M178 43 Q210 55 211 84" fill="none" stroke="#fff2b3" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+      <path d="M0 151 Q80 136 160 151 T320 151 V170 H0Z" fill="#8da77a" opacity=".25"/>
+      <text x="160" y="163" text-anchor="middle" font-size="9" fill="#55704f" font-family="Arial">PAKISTANI MANGO</text>
+    </svg>\'''
+    
 # Business-friendly inputs. The advanced assumptions remain tucked away.
 with st.sidebar:
     st.markdown("## 🥭 Mango Export")
@@ -111,31 +140,32 @@ st.caption("Your shipment can contain all three varieties. Set a separate harves
 variety_cols = st.columns(3)
 for col, (name, details) in zip(variety_cols, VARIETIES.items()):
     with col:
-        image = details.get("image", "")
-        if image:
-            st.markdown(
-                f'<div class="variety-card"><img src="{image}" alt="{name} mango"><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
-                unsafe_allow_html=True,
-            )
-        else:
-            st.markdown(
-                f'<div class="variety-card"><div style="height:145px;background:#edf0df;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3rem">🥭</div><div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
-                unsafe_allow_html=True,
-            )
+        artwork = mango_illustration(name)
+        st.markdown(
+            f'<div class="variety-card">{artwork}<div class="variety-name">{name}</div><div class="variety-desc">{details["summary"]}</div><div class="mini-label">{details["season"]}</div></div>',
+            unsafe_allow_html=True,
+        )
 
 st.write("")
 st.markdown("### Follow the export journey")
 st.caption("From harvest to the buyer's market.")
-journey = st.columns(5)
-for col, (emoji, title, note) in zip(journey, [
-    ("🌳", "Harvest", "Three varieties picked"),
-    ("📦", "Packing", "Sorted and packed"),
-    ("❄️", "Cold storage", "Prepared for transit"),
-    ("🚢", "Karachi port", "Loaded for export"),
-    ("🌍", "UAE buyer", "Cargo reaches market"),
-]):
-    with col:
-        st.markdown(f'<div class="step-card"><div class="step-icon">{emoji}</div><div class="step-name">{title}</div><div class="step-note">{note}</div></div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="export-route">
+  <div class="mini-label">The export route · Pakistan to the UAE</div>
+  <div class="route-track">
+    <div class="route-stop"><div class="route-icon">🌳</div><strong>Multan orchards</strong><small>Harvest &amp; collection</small></div>
+    <div class="route-arrow">→</div>
+    <div class="route-stop"><div class="route-icon">📦</div><strong>Packing house</strong><small>Sorting &amp; grading</small></div>
+    <div class="route-arrow">→</div>
+    <div class="route-stop"><div class="route-icon">❄️</div><strong>Cold chain</strong><small>Temperature care</small></div>
+    <div class="route-arrow">→</div>
+    <div class="route-stop"><div class="route-icon">🚢</div><strong>Karachi port</strong><small>Export shipment</small></div>
+    <div class="route-arrow">→</div>
+    <div class="route-stop"><div class="route-icon">🛒</div><strong>UAE market</strong><small>Buyer &amp; sale</small></div>
+  </div>
+  <div class="shipment-banner"><span>🥭 Fresh Pakistani mango cargo</span><strong>Farm → Port → International buyer</strong></div>
+</div>
+""", unsafe_allow_html=True)
 
 st.write("")
 st.markdown("### What happens to your shipment?")
