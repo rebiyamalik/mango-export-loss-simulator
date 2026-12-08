@@ -1,5 +1,6 @@
 import sys
 import json
+import base64
 from pathlib import Path
 from dataclasses import replace, asdict
 
@@ -40,7 +41,7 @@ GREEN = "#2f704d"
 GOLD = "#e5b83e"
 PAPER = "#fffaf0"
 MUTED = "#687666"
-SELLER_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"
+HERO_FILE = ROOT / "assets" / "hero.jpg"
 
 st.markdown("""
 <style>
@@ -52,18 +53,19 @@ st.markdown("""
 [data-testid="stSidebar"] { background:#f4ead6; border-right:1px solid #e3d7bd; }
 [data-testid="stMetric"] { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:14px 16px; }
 h1,h2,h3,h4,p,li,label { color:var(--leaf); }
-.hero { background:linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),url("https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Orange_Seller.jpg"); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
+.hero { background:linear-gradient(100deg,#113727,#2f704d); background-size:cover; background-position:center 42%; border-radius:25px; padding:35px 36px; min-height:245px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 12px 32px rgba(20,50,30,.12); }
 .hero .eyebrow { color:#f0d58b; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:800; }
 .hero h1 { color:#fffaf0; font-family:Georgia,serif; font-size:clamp(2rem,4vw,3.25rem); line-height:1.08; margin:.55rem 0; max-width:850px; }
 .hero p { color:#f5f0df; max-width:760px; font-size:1rem; margin:0; }
 .panel { background:#fffaf0; border:1px solid #e9dfca; border-radius:18px; padding:17px 19px; height:100%; }
 .fruit-card { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:11px; height:100%; }
-.fruit-card img { width:100%; height:155px; object-fit:cover; border-radius:12px; }
+.fruit-card img { width:100%; height:155px; object-fit:contain; border-radius:12px; background:#edf1e5; padding:10px; box-sizing:border-box; }
 .fruit-name { color:#174a35; font-weight:800; font-size:1rem; margin:.55rem 0 .15rem; }
 .fruit-copy { color:#687666; font-size:.82rem; line-height:1.48; min-height:0; margin:.3rem 0 .65rem; }
 .pill { display:inline-block; background:#edf1e5; color:#2f704d; border-radius:99px; padding:4px 9px; font-size:.72rem; font-weight:750; }
 .section-kicker { color:#8a7a4b; text-transform:uppercase; letter-spacing:.12em; font-size:.68rem; font-weight:800; }
 div[data-testid="stAlert"] { border-radius:13px; }
+[data-testid="stImage"] img { border-radius:12px; }
 .stButton>button { border-radius:11px; font-weight:750; }
 .stButton>button[kind="primary"] { background:linear-gradient(110deg,#174a35,#367451) !important; color:#fffaf0 !important; border:1px solid #174a35 !important; opacity:1 !important; box-shadow:0 5px 14px rgba(23,74,53,.22); }
 .stButton>button[kind="primary"] p, .stButton>button[kind="primary"] span { color:#fffaf0 !important; font-weight:800 !important; }
@@ -73,6 +75,27 @@ div[data-testid="stAlert"] { border-radius:13px; }
 @media(max-width:700px){ .hero{padding:24px 20px;min-height:220px;} }
 </style>
 """, unsafe_allow_html=True)
+
+
+@st.cache_resource(show_spinner=False)
+def hero_background_css():
+    """Hero banner from the local photo (assets/hero.jpg); plain green gradient if it is missing."""
+    if HERO_FILE.is_file():
+        try:
+            data = base64.b64encode(HERO_FILE.read_bytes()).decode()
+            return (
+                "linear-gradient(100deg,rgba(17,55,39,.92),rgba(28,77,52,.72)),"
+                f"url('data:image/jpeg;base64,{data}')"
+            )
+        except OSError:
+            pass
+    return "linear-gradient(100deg,#113727,#2f704d)"
+
+
+st.markdown(
+    f"<style>.hero {{ background:{hero_background_css()}; background-size:cover; background-position:center 42%; }}</style>",
+    unsafe_allow_html=True,
+)
 
 # Keep the fruit selection synchronized between the sidebar and Fruit Library.
 def apply_fruit_defaults(name):
@@ -95,24 +118,59 @@ def sync_fruit_from_library():
         st.session_state["selected_fruit"] = name
         apply_fruit_defaults(name)
 
-# Sidebar: business inputs only; model controls stay out of the public navigation.
-def show_fruit_image(record, caption=None, compact=False):
-    """Display a photograph already committed in the repository; never fetch at runtime."""
-    configured_path = str(record.get("image") or "").strip()
-    local_photo = ROOT / configured_path if configured_path else None
-    if local_photo and local_photo.suffix.lower() == ".svg":
-        local_photo = local_photo.with_suffix(".jpg")
-    if not local_photo or not local_photo.is_file():
-        st.info("Local photograph is not installed yet. Run: python scripts/download_fruit_photos.py")
-        return
-    try:
-        from PIL import Image
-        with Image.open(local_photo) as image:
-            image.verify()
-        st.image(str(local_photo), caption=caption, use_container_width=True)
-    except Exception:
-        st.warning(f"The local photograph for {record.get('name', 'this fruit')} is invalid. Re-run the photo download script.")
+# First visit: start with the first fruit and ITS planning prices/temperature
+# (otherwise the price boxes open at 1 PKR / 0 PKR / 0 °C until the fruit is changed).
+_first_fruit = next(iter(FRUITS))
+if st.session_state.get("selected_fruit") not in FRUITS:
+    st.session_state["selected_fruit"] = _first_fruit
+    st.session_state["fruit_detail_select"] = _first_fruit
+    apply_fruit_defaults(_first_fruit)
+if "selling_price" not in st.session_state:
+    apply_fruit_defaults(st.session_state["selected_fruit"])
 
+
+def find_fruit_photo(record):
+    """Return the local photograph for a fruit (JPEG/PNG/WebP in assets/fruits/), or None."""
+    configured = str(record.get("image") or "").strip()
+    if not configured:
+        return None
+    base = ROOT / configured
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        candidate = base.with_suffix(ext)
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def show_fruit_image(record, caption=None, compact=False):
+    """Show the fruit's own picture: local photo first, then its illustration, then an emoji tile.
+    Never fetches anything from the internet and never shows an error to the visitor."""
+    photo = find_fruit_photo(record)
+    if photo is not None:
+        try:
+            st.image(str(photo), caption=caption, use_container_width=True)
+            return
+        except Exception:
+            pass
+    configured = str(record.get("image") or "").strip()
+    svg = (ROOT / configured).with_suffix(".svg") if configured else None
+    if svg is not None and svg.is_file():
+        try:
+            data = base64.b64encode(svg.read_bytes()).decode()
+            label = str(record.get("name", "Fruit")).replace('"', "")
+            st.markdown(
+                f'<div class="fruit-card"><img src="data:image/svg+xml;base64,{data}" alt="{label} illustration"></div>',
+                unsafe_allow_html=True,
+            )
+            return
+        except OSError:
+            pass
+    st.markdown(
+        '<div class="fruit-card" style="text-align:center;font-size:3.6rem;padding:34px 0">🍊</div>',
+        unsafe_allow_html=True,
+    )
+
+# Sidebar: business inputs only; model controls stay out of the public navigation.
 with st.sidebar:
     st.markdown("## 🍃 Export workspace")
     st.caption("Configure a shipment for any supported fruit")
@@ -197,7 +255,7 @@ with tab_dashboard:
         </div>
         """, unsafe_allow_html=True)
     with right:
-        show_fruit_image(fruit, fruit.get("image_credit", "Illustrative fruit photograph"))
+        show_fruit_image({**fruit, "name": fruit_name}, fruit.get("image_credit") if find_fruit_photo(fruit) else None)
     st.write("")
     st.markdown("### Export journey")
     st.caption(f"{fruit_name} shipment from Pakistan to {destination}. Route mode and transit duration are indicative planning assumptions, not a live carrier schedule.")
@@ -300,10 +358,11 @@ with tab_fruits:
         for col, (name, details) in zip(cols, fruit_items[start:start + 4]):
             with col:
                 with st.container(border=True):
-                    show_fruit_image(details, compact=True)
-                    rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production data not separately reported"
+                    show_fruit_image({**details, "name": name}, compact=True)
+                    rank_text = f"Production rank #{details['production_rank_2025_26']}" if details.get("production_rank_2025_26") else "Production rank not separately reported"
                     production_text = f"{details['production_000_tonnes_2025_26_provisional']:,} thousand tonnes (Jul–Mar)" if details.get("production_000_tonnes_2025_26_provisional") is not None else "FY26 production not separately reported"
-                    st.markdown(f"**{rank_text} · {name}**")
+                    st.markdown(f"**{name}**")
+                    st.caption(rank_text)
                     st.caption(details["short_description"])
                     st.caption(production_text)
                     st.caption(f"Harvest · {details['harvest_window']} · Shelf life: {details['shelf_life']}")
@@ -312,7 +371,7 @@ with tab_fruits:
     detail = FRUITS[detail_name]
     d1, d2 = st.columns([1, 1.5])
     with d1:
-        show_fruit_image(detail, detail.get("image_credit", "Illustrative fruit photograph"))
+        show_fruit_image({**detail, "name": detail_name}, detail.get("image_credit") if find_fruit_photo(detail) else None)
     with d2:
         st.markdown(f"## {detail_name}")
         st.write(detail["description"])
@@ -327,7 +386,8 @@ with tab_fruits:
         st.caption("Full-year national fruit export comparison: FY2025–26 USD " + str(detail["national_fruit_exports_fy26_usd_thousand"]) + " thousand vs FY2024–25 USD " + str(detail["national_fruit_exports_fy25_usd_thousand"]) + " thousand (" + str(detail["national_fruit_export_change_pct_fy26_vs_fy25"]) + "%).")
         st.markdown("**FY2025–26 export status:** " + str(detail.get("export_rank_label") or "No separate fruit-level export rank published"))
         st.caption(detail.get("export_rank_note", "No separately verified fruit-level export value is available."))
-        st.markdown("**Pakistan export destinations:** " + ", ".join(detail["export_destinations"]))
+        destinations_text = ", ".join(detail["export_destinations"]) if detail.get("export_destinations") else "Not published for this fruit"
+        st.markdown("**Pakistan export destinations:** " + destinations_text)
         st.caption(f"Destination data: {detail['destination_data_year']} · {detail['destination_data_source']}")
         st.markdown(f"**Main growing regions:** {detail['origin']}")
         st.markdown(f"**Key features:** {detail['features']}")
@@ -364,7 +424,7 @@ with tab_finance:
             "PKR":[expected_revenue,-procurement,-packing_cost,-disruption_cost,net_profit]
         })
         fig = px.bar(finance_frame, x="Financial item", y="PKR", color="Financial item",
-                     color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83"])
+                     color_discrete_sequence=["#2f704d","#e5b83e","#d86b4b","#7b9b83","#174a35"])
         fig.update_layout(showlegend=False, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(t=15,b=10))
         st.plotly_chart(fig, use_container_width=True)
         st.markdown("#### Shipment value at destination")
@@ -408,5 +468,5 @@ with tab_risk:
 
 st.write("")
 st.markdown("---")
-st.caption("Hero photograph: ‘Pakistan Orange Seller’, Steve Evans, CC BY 2.0, via Wikimedia Commons. Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
+st.caption("Photographs: Wikimedia Commons; author and licence are shown with each photograph and listed in assets/fruits/photo_credits.json. Hero photograph: ‘Pakistan Orange Seller’, Steve Evans, CC BY 2.0. Data integrity: national export figures are reported by official sources at HS-category level, not for every individual fruit. The simulator’s loss rates and financial outputs are scenario estimates, not measured exporter records. Fruit-specific planning prices are editable assumptions, not official market quotations.")
 st.markdown("**Sources:** [Pakistan Economic Survey 2024–25](https://finance.gov.pk/survey/chapter_25/2_Agriculture.pdf) · [TDAP Fruit Export Brochure](https://agro.tdap.gov.pk/wp-content/uploads/2025/11/Brochure-fruit.pdf) · [Ministry of National Food Security fruit statistics](https://mnfsr.gov.pk/SiteImage/Misc/files/Fruit%20Vegetable%20and%20Condiments%20Statistics%2023-24.pdf)")
