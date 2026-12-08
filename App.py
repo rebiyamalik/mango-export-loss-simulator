@@ -6,6 +6,7 @@ from dataclasses import replace
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+import streamlit.components.v1 as components
 
 ROOT = Path(__file__).parent
 if str(ROOT) not in sys.path:
@@ -77,7 +78,7 @@ def show_fruit_image(record, caption=None):
             )
         else:
             markup = '<img src="' + primary + '" alt="Fruit photograph" loading="lazy" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;" />'
-        st.markdown(markup, unsafe_allow_html=True)
+        components.html(markup, height=360, scrolling=False)
     else:
         st.info("A photograph is not available for this fruit yet.")
     if caption:
