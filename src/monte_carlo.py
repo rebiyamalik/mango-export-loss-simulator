@@ -1,8 +1,6 @@
 """Multi-stage Monte Carlo shipment-risk simulator.
 
-Route stages represent Multan-to-Karachi inland transport, Karachi port dwell,
-and Karachi-to-UAE sea transit. Default stage values are illustrative and must
-be calibrated from route-level shipment records.
+Route stages represent farm-to-port transport, port handling and international transit. Default durations are illustrative and must be calibrated from route-level shipment records.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -12,7 +10,7 @@ from price_diffusion import simulate_market_price
 from risk_metrics import calculate_risk_metrics
 
 # Shares allocate the configured total stochastic delay mean and variance.
-STAGE_NAMES = ("Inland: Multan to Karachi", "Karachi port handling", "Sea: Karachi to UAE")
+STAGE_NAMES = ("Inland: farm to export port", "Export port handling", "International transit")
 STAGE_DELAY_SHARES = np.asarray([0.50, 0.30, 0.20], dtype=float)
 STAGE_BASE_DEFAULTS = (2.0, 1.5, 4.5)
 
