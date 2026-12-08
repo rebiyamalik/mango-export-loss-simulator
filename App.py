@@ -39,7 +39,9 @@ SELLER_IMAGE = "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pakistan_Ora
 st.markdown("""
 <style>
 :root { --leaf:#174a35; --green:#2f704d; --paper:#fffaf0; --gold:#e5b83e; --muted:#687666; }
-.stApp { background:#e8e9df; }
+.stApp, [data-testid="stAppViewContainer"] { background:#e8e9df; }
+[data-testid="stHeader"] { background:#e8e9df; }
+[data-testid="stToolbar"] { background:transparent; }
 .block-container { max-width:1500px; padding-top:1.1rem; padding-bottom:2.6rem; }
 [data-testid="stSidebar"] { background:#f4ead6; border-right:1px solid #e3d7bd; }
 [data-testid="stMetric"] { background:#fffaf0; border:1px solid #e9dfca; border-radius:17px; padding:14px 16px; }
@@ -62,6 +64,25 @@ div[data-testid="stAlert"] { border-radius:13px; }
 @media(max-width:700px){ .hero{padding:24px 20px;min-height:220px;} }
 </style>
 """, unsafe_allow_html=True)
+
+# Keep the fruit selection synchronized between the sidebar and Fruit Library.
+def apply_fruit_defaults(name):
+    record = FRUITS[name]
+    st.session_state["selling_price"] = float(record["planning_export_price_pkr_kg"])
+    st.session_state["purchase_price"] = float(record["planning_farm_price_pkr_kg"])
+    st.session_state["cold_temp"] = float(record["planning_reefer_temp_c"])
+
+def sync_fruit_from_sidebar():
+    name = st.session_state.get("selected_fruit")
+    if name in FRUITS:
+        st.session_state["fruit_detail_select"] = name
+        apply_fruit_defaults(name)
+
+def sync_fruit_from_library():
+    name = st.session_state.get("fruit_detail_select")
+    if name in FRUITS:
+        st.session_state["selected_fruit"] = name
+        apply_fruit_defaults(name)
 
 # Sidebar: business inputs only; model controls stay out of the public navigation.
 def show_fruit_image(record, caption=None):
