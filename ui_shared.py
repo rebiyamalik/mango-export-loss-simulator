@@ -30,15 +30,80 @@ def ensure_analysis(config=None):
  return st.session_state["analysis_policy_df"],st.session_state["analysis_results"]
 
 def apply_theme():
- st.markdown("""<style>
- .stApp{background:linear-gradient(180deg,rgba(239,246,239,.55),transparent 320px)}
- [data-testid="stSidebar"]{background:#f2f6f0;border-right:1px solid #dce7dc}
- [data-testid="stMetric"]{background:white;border:1px solid #e2e9df;padding:15px 17px;border-radius:14px}
- h1,h2,h3{color:#214c39}
- .hero{padding:1.5rem 1.7rem;border-radius:18px;background:linear-gradient(115deg,#194b38,#367451);color:white;margin-bottom:1rem}
- .hero h1{color:white;margin:0 0 .4rem 0}.hero p{color:#e6f1e7;margin:0}
- .eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;font-weight:700;color:#f0d18a}
- </style>""",unsafe_allow_html=True)
+    """Apply the shared mango-export visual system to every Streamlit page."""
+    import plotly.express as px
+
+    px.defaults.template = "plotly_white"
+    px.defaults.color_discrete_sequence = ["#2f704d", "#e5b83e", "#d86b4b", "#7b9b83", "#8b7651"]
+
+    st.markdown("""
+    <style>
+    :root {
+      --mango-leaf: #174a35;
+      --mango-green: #2f704d;
+      --mango-gold: #e5b83e;
+      --mango-paper: #fffaf0;
+      --mango-muted: #687666;
+      --mango-border: #e9dfca;
+    }
+    .stApp { background: #e8e9df; }
+    .block-container { max-width: 1450px; padding-top: 1.5rem; padding-bottom: 3rem; }
+    [data-testid="stSidebar"] { background: #f4ead6; border-right: 1px solid #e3d7bd; }
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 { color: var(--mango-leaf); }
+    h1, h2, h3, h4, p, li, label { color: var(--mango-leaf); }
+    h1 { font-family: Georgia, serif; font-weight: 700; letter-spacing: -.025em; }
+    h2, h3 { letter-spacing: -.015em; }
+    [data-testid="stMetric"] {
+      background: var(--mango-paper); border: 1px solid var(--mango-border);
+      border-radius: 17px; padding: 15px 18px; box-shadow: 0 5px 18px rgba(45,65,43,.045);
+    }
+    [data-testid="stMetricLabel"] { color: #7c806e; }
+    [data-testid="stMetricValue"] { color: var(--mango-leaf); }
+    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
+      background: var(--mango-paper); border: 1px solid var(--mango-border);
+      border-radius: 17px; padding: 9px; overflow: hidden;
+    }
+    div[data-testid="stAlert"] { border-radius: 14px; }
+    .stButton > button, .stDownloadButton > button {
+      border-radius: 12px; border: 1px solid #2f704d; font-weight: 700;
+      transition: all .18s ease;
+    }
+    .stButton > button[kind="primary"] {
+      background: linear-gradient(110deg, #174a35, #367451); color: white; border: 0;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+      border-color: #d3a82f; color: #174a35;
+    }
+    [data-testid="stExpander"] {
+      background: rgba(255,250,240,.72); border: 1px solid var(--mango-border);
+      border-radius: 14px;
+    }
+    .export-route {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(110deg,#f5e8cb,#fffaf0 58%,#e7e9d8);
+      border: 1px solid #e7dbc1; border-radius: 18px; padding: 13px 17px;
+      margin: 0 0 20px 0; color: var(--mango-leaf);
+    }
+    .route-stop { display:flex; align-items:center; gap:7px; font-size:.82rem; font-weight:750; }
+    .route-icon { font-size:1.25rem; }
+    .route-line { height:2px; flex:1; min-width:10px; background:#d9c99e; }
+    .route-kicker { color:#8a7a4b; font-size:.65rem; text-transform:uppercase; letter-spacing:.12em; font-weight:800; }
+    @media (max-width: 650px) {
+      .export-route { flex-wrap:wrap; }
+      .route-line { display:none; }
+      .route-stop { width:46%; }
+    }
+    </style>
+    <div class="export-route">
+      <div><div class="route-kicker">Pakistan mango export route</div><div style="font-weight:800">Farm to international market</div></div>
+      <div class="route-stop"><span class="route-icon">🌳</span> Orchard</div><div class="route-line"></div>
+      <div class="route-stop"><span class="route-icon">📦</span> Packing</div><div class="route-line"></div>
+      <div class="route-stop"><span class="route-icon">🚢</span> Karachi port</div><div class="route-line"></div>
+      <div class="route-stop"><span class="route-icon">🌍</span> UAE buyer</div>
+    </div>
+    """, unsafe_allow_html=True)
+
 
 
 def ensure_portfolio_analysis(config, quantities_by_variety):
