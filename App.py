@@ -88,6 +88,7 @@ with st.sidebar:
         run_seed = st.number_input("Repeatable scenario number", min_value=0, value=42, step=1)
 
 total_days = inland_days + port_days + sea_days
+current_signature = (fruit_name, quantity, selling_price, purchase_price, packing_cost, destination, inland_days, port_days, sea_days, ambient_temp, cold_temp, delay_mean, delay_std, disruption_rate, analysis_runs, run_seed)
 cfg = replace(
     get_config(),
     quantity_kg=float(quantity),
@@ -160,7 +161,7 @@ with tab_dashboard:
                 policy_table, results = compare_policies(cfg)
             st.session_state["fruit_export_results"] = results
             st.session_state["fruit_export_policy_table"] = policy_table
-            st.session_state["fruit_export_signature"] = (fruit_name, quantity, selling_price, purchase_price, packing_cost, destination, total_days, ambient_temp, cold_temp, delay_mean, delay_std, disruption_rate, analysis_runs, run_seed)
+            st.session_state["fruit_export_signature"] = current_signature
             st.session_state["fruit_export_name"] = fruit_name
         except Exception as exc:
             st.error(f"Could not calculate this shipment: {exc}")
@@ -214,7 +215,7 @@ with tab_fruits:
 with tab_finance:
     st.markdown("### Export financial analysis")
     st.caption("Financial results combine the shipment-quality simulation with the business costs entered in the sidebar.")
-    if st.session_state.get("fruit_export_name") != fruit_name or "fruit_export_results" not in st.session_state:
+    if st.session_state.get("fruit_export_name") != fruit_name or st.session_state.get("fruit_export_signature") != current_signature or "fruit_export_results" not in st.session_state:
         st.info("Run an export risk analysis on the Export Dashboard first. Then return here for the financial breakdown.")
     else:
         baseline = st.session_state["fruit_export_results"]["Baseline"]
@@ -223,7 +224,8 @@ with tab_finance:
         unsaleable = float(baseline["unsaleable_kg"].mean())
         expected_revenue = saleable * selling_price + downgraded * selling_price * 0.65 + unsaleable * cfg.salvage_price_pkr_per_kg
         procurement = quantity * purchase_price
-        total_cost = procurement + packing_cost
+        disruption_cost = float(baseline.get("disruption_cost_pkr", pd.Series([0.0])).mean())
+        total_cost = procurement + packing_cost + disruption_cost
         net_profit = expected_revenue - total_cost
         gross_sales = quantity * selling_price
         risk_loss = float(baseline["metrics"]["expected_loss_pkr"])
