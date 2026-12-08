@@ -77,7 +77,10 @@ h1,h2,h3,h4,p,li,label { color:var(--leaf); }
 .pill { display:inline-block; background:#edf1e5; color:#2f704d; border-radius:99px; padding:4px 9px; font-size:.72rem; font-weight:750; }
 .section-kicker { color:#8a7a4b; text-transform:uppercase; letter-spacing:.12em; font-size:.68rem; font-weight:800; }
 div[data-testid="stAlert"] { border-radius:13px; }
-[data-testid="stImage"] img { border-radius:12px; }
+[data-testid="stImage"] { width:100%; overflow:hidden; border-radius:14px; }
+[data-testid="stImage"] img { display:block; width:100% !important; height:auto !important; aspect-ratio:4 / 3; object-fit:cover; object-position:center; border-radius:14px; }
+[data-testid="stImage"] figcaption { font-size:.72rem; line-height:1.35; overflow-wrap:anywhere; }
+.fruit-card [data-testid="stImage"] { min-height:150px; }
 .stButton>button { border-radius:11px; font-weight:750; }
 .stButton>button[kind="primary"] { background:linear-gradient(110deg,#174a35,#367451) !important; color:#fffaf0 !important; border:1px solid #174a35 !important; opacity:1 !important; box-shadow:0 5px 14px rgba(23,74,53,.22); }
 .stButton>button[kind="primary"] p, .stButton>button[kind="primary"] span { color:#fffaf0 !important; font-weight:800 !important; }
