@@ -187,7 +187,7 @@ tab_dashboard, tab_fruits, tab_finance, tab_risk = st.tabs(["📊 Export Dashboa
 
 with tab_dashboard:
     st.markdown("### Shipment overview")
-    st.caption("Change the fruit and shipment assumptions in the sidebar, then run the scenario.")
+    st.caption("Change any sidebar assumption; shipment metrics and charts update automatically.")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Selected fruit", fruit_name)
     m2.metric("Shipment quantity", f"{quantity:,.0f} kg")
@@ -253,16 +253,17 @@ with tab_dashboard:
         with col:
             st.markdown(f'<div class="panel" style="text-align:center;padding:13px 8px"><div style="font-size:1.55rem">{emoji}</div><b>{title}</b><div style="font-size:.75rem;color:#687666">{note}</div></div>', unsafe_allow_html=True)
     st.write("")
-    if st.button("▶ Run export risk analysis", type="primary", use_container_width=True):
-        try:
-            with st.spinner("Evaluating shipment quality and business risk..."):
-                policy_table, results = compare_policies(cfg)
-            st.session_state["fruit_export_results"] = results
-            st.session_state["fruit_export_policy_table"] = policy_table
-            st.session_state["fruit_export_signature"] = current_signature
-            st.session_state["fruit_export_name"] = fruit_name
-        except Exception as exc:
-            st.error(f"Could not calculate this shipment: {exc}")
+    # Recalculate automatically after sidebar changes; cached configurations are instant.
+    try:
+        config_json = json.dumps(asdict(cfg), sort_keys=True)
+        with st.spinner("Updating shipment analysis..."):
+            policy_table, results = cached_policy_comparison(config_json)
+        st.session_state["fruit_export_results"] = results
+        st.session_state["fruit_export_policy_table"] = policy_table
+        st.session_state["fruit_export_signature"] = current_signature
+        st.session_state["fruit_export_name"] = fruit_name
+    except Exception as exc:
+        st.error(f"Could not calculate this shipment: {exc}")
     if st.session_state.get("fruit_export_signature") == current_signature and "fruit_export_results" in st.session_state:
         baseline = st.session_state["fruit_export_results"]["Baseline"]
         good = float(baseline["saleable_kg"].mean())
