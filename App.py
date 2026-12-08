@@ -15,7 +15,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from ui_shared import get_config
-from monte_carlo import compare_policies
+from policy_comparison import compare_policies
 
 CATALOG_PATH = ROOT / "data" / "fruits_catalog.json"
 with CATALOG_PATH.open("r", encoding="utf-8") as handle:
